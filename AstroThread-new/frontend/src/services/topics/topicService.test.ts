@@ -1,11 +1,14 @@
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPopularTopics } from "./topicService";
 import { popularTopics } from "../../data/popularTopics";
 
+const mockSearch = vi.hoisted(() => ({ source: "api" }));
+
 vi.mock("../search/searchService", () => ({
   apiBaseUrl: "/api",
-  searchSource: "api",
+  get searchSource() {
+    return mockSearch.source;
+  },
 }));
 
 describe("getPopularTopics", () => {
@@ -13,6 +16,8 @@ describe("getPopularTopics", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    mockSearch.source = "api";
   });
 
   it("returns popular topics from the API", async () => {
@@ -106,16 +111,10 @@ describe("getPopularTopics", () => {
   });
 
   it("returns sample topics when the search source is not API", async () => {
-    vi.resetModules();
+    mockSearch.source = "sample";
+    vi.stubGlobal("fetch", vi.fn());
 
-    vi.doMock("../search/searchService", () => ({
-      apiBaseUrl: "/api",
-      searchSource: "sample",
-    }));
-
-    const { getPopularTopics: getSampleTopics } = await import("./topicService");
-
-    const result = await getSampleTopics(signal);
+    const result = await getPopularTopics(signal);
 
     expect(result).toEqual(popularTopics);
     expect(result).not.toBe(popularTopics);
