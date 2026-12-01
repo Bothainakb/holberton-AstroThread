@@ -1,11 +1,5 @@
 import { apiBaseUrl, searchSource } from "../services/search/searchService";
 
-// "My Thread": a signed-in user's saved topics and research journey.
-// The pages read and change the copy in localStorage straight away (so they never wait).
-// With the backend on, every change is also sent to /api/my-thread, which keeps the real
-// copy in PostgreSQL, and syncMyThread() reloads that copy when the website opens or
-// after signing in. In sample mode, localStorage is the only copy.
-
 export interface SavedTopic {
   topic: string;
   savedAt: string;

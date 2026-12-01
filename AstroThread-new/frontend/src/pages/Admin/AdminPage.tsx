@@ -1,41 +1,39 @@
-import { useEffect, useState } from "react"; // أدوات React لإدارة الحالة والتأثيرات
-import { SiteHeader } from "../../components/SiteHeader/SiteHeader"; // الشريط العلوي للموقع
-import { SiteFooter } from "../../components/SiteFooter/SiteFooter"; // تذييل الموقع
-import { SearchBox } from "../../components/SearchBox/SearchBox"; // مربع البحث
-import { EmptyState } from "../../components/EmptyState/EmptyState"; // رسالة الصفحة الفارغة
-import { Button } from "../../components/Button/Button"; // مكون الزر
-import { FormAlert } from "../../components/FormAlert/FormAlert"; // رسائل التنبيه (مثل الأخطاء)
-import { getCurrentSession } from "../../data/demoAuth"; // المستخدم المسجل دخوله
+import { useEffect, useState } from "react";
+import { SiteHeader } from "../../components/SiteHeader/SiteHeader";
+import { SiteFooter } from "../../components/SiteFooter/SiteFooter";
+import { SearchBox } from "../../components/SearchBox/SearchBox";
+import { EmptyState } from "../../components/EmptyState/EmptyState";
+import { Button } from "../../components/Button/Button";
+import { FormAlert } from "../../components/FormAlert/FormAlert";
+import { getCurrentSession } from "../../data/demoAuth";
 import {
-  deletePaper, // حذف ورقة (تجريبي)
-  getPaperStatus, // حالة الورقة: ظاهرة أو مخفية
-  getSearchActivity, // إحصائيات البحث (تجريبي)
-  isPaperDeleted, // هل الورقة محذوفة؟
-  resetAdminDemo, // إعادة ضبط البيانات التجريبية
-  setPaperStatus, // إخفاء الورقة أو إظهارها
+  deletePaper,
+  getPaperStatus,
+  getSearchActivity,
+  isPaperDeleted,
+  resetAdminDemo,
+  setPaperStatus,
 } from "../../data/demoAdmin";
-import type { PaperStatus } from "../../data/demoAdmin"; // نوع حالة الورقة
+import type { PaperStatus } from "../../data/demoAdmin";
 import {
-  ACCOUNTS_ARE_LIVE, // هل الحسابات قادمة من الخادم الحقيقي؟
-  changeAccountStatus, // إيقاف الحساب أو إعادة تفعيله
-  loadAccounts, // تحميل قائمة الحسابات
+  ACCOUNTS_ARE_LIVE,
+  changeAccountStatus,
+  loadAccounts,
 } from "../../services/admin/adminService";
-import type { AdminAccount } from "../../services/admin/adminService"; // نوع بيانات الحساب في لوحة المدير
-import { navigate, paperPath, routes } from "../../lib/router"; // التنقل بين الصفحات
-import type { PaperSummary } from "../../types/research"; // نوع بيانات الورقة البحثية
-import "./AdminPage.css"; // تنسيقات الصفحة
+import type { AdminAccount } from "../../services/admin/adminService";
+import { navigate, paperPath, routes } from "../../lib/router";
+import type { PaperSummary } from "../../types/research";
+import "./AdminPage.css";
 
-type AdminView = "overview" | "papers" | "accounts"; // أقسام لوحة المدير
-type StatusFilter = "all" | PaperStatus; // فلتر حالة الأوراق
+type AdminView = "overview" | "papers" | "accounts";
+type StatusFilter = "all" | PaperStatus;
 
-// أزرار التبديل بين الأقسام
 const VIEWS: { id: AdminView; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "papers", label: "Papers" },
   { id: "accounts", label: "Accounts" },
 ];
 
-// تنسيق الوقت المعروض (مثل: Nov 16, 3:45 PM)
 const timeFormat = new Intl.DateTimeFormat("en", {
   month: "short",
   day: "numeric",
@@ -44,38 +42,32 @@ const timeFormat = new Intl.DateTimeFormat("en", {
 });
 
 function searchHref(query: string) {
-  // إنشاء رابط صفحة البحث مع كلمة البحث
   return `${routes.search}?${new URLSearchParams({ q: query }).toString()}`;
 }
 
 function matches(text: string, filter: string) {
-  // هل يحتوي النص على كلمة الفلتر؟ (بدون اعتبار لحالة الأحرف)
   return text.toLowerCase().includes(filter.trim().toLowerCase());
 }
 
 function errorMessage(problem: unknown, fallback: string) {
-  // استخراج رسالة الخطأ أو استخدام الرسالة الاحتياطية
   return problem instanceof Error ? problem.message : fallback;
 }
 
-// الخصائص التي يستقبلها قسم النظرة العامة
 interface OverviewProps {
-  papers: readonly PaperSummary[]; // الأوراق البحثية
-  accounts: readonly AdminAccount[] | null; // الحسابات (null أثناء التحميل)
+  papers: readonly PaperSummary[];
+  accounts: readonly AdminAccount[] | null;
 }
 
 function Overview({ papers, accounts }: OverviewProps) {
-  // عدد الحسابات الموقوفة (صفر أثناء التحميل)
   const suspended = (accounts ?? []).filter((account) => account.status === "suspended").length;
-  const hidden = papers.filter((paper) => getPaperStatus(paper.id) === "hidden").length; // عدد الأوراق المخفية
-  const activity = getSearchActivity(); // إحصائيات البحث
-  const maxCount = Math.max(1, ...activity.top.map((item) => item.count)); // أعلى عدد لرسم الأشرطة
+  const hidden = papers.filter((paper) => getPaperStatus(paper.id) === "hidden").length;
+  const activity = getSearchActivity();
+  const maxCount = Math.max(1, ...activity.top.map((item) => item.count));
 
-  // البطاقات الثلاث في أعلى الصفحة
   const stats = [
     {
       label: "Accounts",
-      value: accounts === null ? "…" : accounts.length, // "…" أثناء التحميل
+      value: accounts === null ? "…" : accounts.length,
       detail: `${suspended} suspended`,
     },
     { label: "Papers", value: papers.length, detail: `${hidden} hidden` },
@@ -84,7 +76,6 @@ function Overview({ papers, accounts }: OverviewProps) {
 
   return (
     <>
-      {/* بطاقات الإحصائيات */}
       <dl className="admin-stats">
         {stats.map((stat) => (
           <div key={stat.label} className="admin-stats__item">
@@ -96,7 +87,6 @@ function Overview({ papers, accounts }: OverviewProps) {
       </dl>
 
       <div className="admin-columns">
-        {/* أكثر عمليات البحث تكراراً */}
         <section className="admin-panel" aria-labelledby="admin-top-title">
           <h2 id="admin-top-title" className="admin-panel__title">
             Most searched
@@ -110,7 +100,6 @@ function Overview({ papers, accounts }: OverviewProps) {
                   <a className="admin-link" href={searchHref(item.query)}>
                     {item.query}
                   </a>
-                  {/* شريط طوله يتناسب مع عدد مرات البحث */}
                   <span className="admin-top__bar" aria-hidden="true">
                     <span style={{ width: `${Math.round((item.count / maxCount) * 100)}%` }} />
                   </span>
@@ -121,7 +110,6 @@ function Overview({ papers, accounts }: OverviewProps) {
           )}
         </section>
 
-        {/* آخر عمليات البحث */}
         <section className="admin-panel" aria-labelledby="admin-recent-title">
           <h2 id="admin-recent-title" className="admin-panel__title">
             Recent searches
@@ -147,11 +135,10 @@ function Overview({ papers, accounts }: OverviewProps) {
 }
 
 function PapersView({ papers, onChange }: { papers: readonly PaperSummary[]; onChange: () => void }) {
-  const [filter, setFilter] = useState(""); // نص الفلتر
-  const [status, setStatus] = useState<StatusFilter>("all"); // فلتر الحالة
-  const [confirmingId, setConfirmingId] = useState<string | null>(null); // الورقة التي ننتظر تأكيد حذفها
+  const [filter, setFilter] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("all");
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
-  // الأوراق التي تطابق الفلتر والحالة المختارة
   const rows = papers.filter((paper) => {
     const paperStatus = getPaperStatus(paper.id);
     return (
@@ -170,7 +157,6 @@ function PapersView({ papers, onChange }: { papers: readonly PaperSummary[]; onC
         not add one.
       </p>
 
-      {/* أدوات الفلترة */}
       <div className="admin-controls">
         <label className="admin-field">
           <span className="visually-hidden">Filter papers</span>
@@ -214,12 +200,11 @@ function PapersView({ papers, onChange }: { papers: readonly PaperSummary[]; onC
             </thead>
             <tbody>
               {rows.map((paper) => {
-                const paperStatus = getPaperStatus(paper.id); // حالة هذه الورقة
-                const isConfirming = confirmingId === paper.id; // هل ننتظر تأكيد حذفها؟
+                const paperStatus = getPaperStatus(paper.id);
+                const isConfirming = confirmingId === paper.id;
 
                 return (
                   <tr key={paper.id}>
-                    {/* عنوان الورقة: رابط فقط إذا كانت ظاهرة */}
                     <td className="admin-table__title">
                       {paperStatus === "visible" ? (
                         <a className="admin-link" href={paperPath(paper.id)}>
@@ -240,7 +225,6 @@ function PapersView({ papers, onChange }: { papers: readonly PaperSummary[]; onC
                       <div className="admin-actions">
                         {isConfirming ? (
                           <>
-                            {/* تأكيد الحذف أو الإلغاء */}
                             <Button
                               className="admin-button admin-button--danger"
                               onClick={() => {
@@ -261,7 +245,6 @@ function PapersView({ papers, onChange }: { papers: readonly PaperSummary[]; onC
                           </>
                         ) : (
                           <>
-                            {/* إخفاء الورقة أو إظهارها */}
                             <Button
                               variant="secondary"
                               className="admin-button"
@@ -273,7 +256,6 @@ function PapersView({ papers, onChange }: { papers: readonly PaperSummary[]; onC
                             >
                               {paperStatus === "visible" ? "Hide" : "Show"}
                             </Button>
-                            {/* زر الحذف يطلب التأكيد أولاً */}
                             <Button
                               variant="secondary"
                               className="admin-button admin-button--danger-outline"
@@ -297,37 +279,34 @@ function PapersView({ papers, onChange }: { papers: readonly PaperSummary[]; onC
   );
 }
 
-// الخصائص التي يستقبلها قسم الحسابات
 interface AccountsViewProps {
-  accounts: readonly AdminAccount[] | null; // الحسابات (null أثناء التحميل)
-  loadError: string; // رسالة خطأ التحميل إن وجدت
-  onAccountChange: (account: AdminAccount) => void; // تُستدعى بعد تغيير حالة حساب
+  accounts: readonly AdminAccount[] | null;
+  loadError: string;
+  onAccountChange: (account: AdminAccount) => void;
 }
 
 function AccountsView({ accounts, loadError, onAccountChange }: AccountsViewProps) {
-  const [filter, setFilter] = useState(""); // نص الفلتر
-  const [busyId, setBusyId] = useState<string | null>(null); // الحساب الذي يتم تغييره الآن
-  const [actionError, setActionError] = useState(""); // رسالة خطأ الإيقاف أو التفعيل
+  const [filter, setFilter] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
 
   async function toggleStatus(account: AdminAccount) {
-    setBusyId(account.id); // تعطيل زر هذا الحساب أثناء الطلب
-    setActionError(""); // إخفاء أي خطأ سابق
+    setBusyId(account.id);
+    setActionError("");
 
     try {
-      // إيقاف الحساب النشط، أو إعادة تفعيل الحساب الموقوف
       const updated = await changeAccountStatus(
         account,
         account.status === "suspended" ? "active" : "suspended",
       );
-      onAccountChange(updated); // تحديث الحساب في القائمة
+      onAccountChange(updated);
     } catch (problem) {
-      setActionError(errorMessage(problem, "We couldn’t change this account.")); // عرض سبب الفشل
+      setActionError(errorMessage(problem, "We couldn’t change this account."));
     } finally {
-      setBusyId(null); // إعادة تفعيل الزر
+      setBusyId(null);
     }
   }
 
-  // الحسابات التي تطابق الفلتر (بالاسم أو البريد)
   const rows = (accounts ?? []).filter(
     (account) => matches(account.fullName, filter) || matches(account.email, filter),
   );
@@ -341,7 +320,6 @@ function AccountsView({ accounts, loadError, onAccountChange }: AccountsViewProp
         A suspended account can’t log in until you reactivate it. Admin accounts can’t be suspended.
       </p>
 
-      {/* رسالة الخطأ عند فشل الإيقاف أو التفعيل */}
       {actionError && <FormAlert tone="error">{actionError}</FormAlert>}
 
       <div className="admin-controls">
@@ -357,7 +335,6 @@ function AccountsView({ accounts, loadError, onAccountChange }: AccountsViewProp
         </label>
       </div>
 
-      {/* حالات العرض: خطأ في التحميل، جارٍ التحميل، لا نتائج، أو جدول الحسابات */}
       {loadError ? (
         <FormAlert tone="error">{loadError}</FormAlert>
       ) : accounts === null ? (
@@ -382,8 +359,8 @@ function AccountsView({ accounts, loadError, onAccountChange }: AccountsViewProp
             </thead>
             <tbody>
               {rows.map((account) => {
-                const suspended = account.status === "suspended"; // هل الحساب موقوف؟
-                const isAdmin = account.accountType === "admin"; // حسابات المدراء لا تُوقف
+                const suspended = account.status === "suspended";
+                const isAdmin = account.accountType === "admin";
 
                 return (
                   <tr key={account.id}>
@@ -423,31 +400,28 @@ function AccountsView({ accounts, loadError, onAccountChange }: AccountsViewProp
   );
 }
 
-/* Page */
-
 export function AdminPage() {
-  const [session] = useState(getCurrentSession); // المستخدم المسجل دخوله
-  const [view, setView] = useState<AdminView>("overview"); // القسم المعروض حالياً
-  const [query, setQuery] = useState(""); // نص البحث في الشريط العلوي
-  const [allPapers, setAllPapers] = useState<PaperSummary[] | null>(null); // الأوراق (null أثناء التحميل)
-  const [accounts, setAccounts] = useState<AdminAccount[] | null>(null); // الحسابات (null أثناء التحميل)
-  const [accountsError, setAccountsError] = useState(""); // خطأ تحميل الحسابات
-  const [accountsVersion, setAccountsVersion] = useState(0); // زيادته تعيد تحميل الحسابات
-  const [, setVersion] = useState(0); // زيادته تعيد رسم الصفحة بعد التغييرات التجريبية
-  const isAdmin = session?.accountType === "admin"; // هل المستخدم مدير؟
+  const [session] = useState(getCurrentSession);
+  const [view, setView] = useState<AdminView>("overview");
+  const [query, setQuery] = useState("");
+  const [allPapers, setAllPapers] = useState<PaperSummary[] | null>(null);
+  const [accounts, setAccounts] = useState<AdminAccount[] | null>(null);
+  const [accountsError, setAccountsError] = useState("");
+  const [accountsVersion, setAccountsVersion] = useState(0);
+  const [, setVersion] = useState(0);
+  const isAdmin = session?.accountType === "admin";
 
   useEffect(() => {
-    document.title = "Admin dashboard | AstroThread"; // عنوان تبويب المتصفح
+    document.title = "Admin dashboard | AstroThread";
   }, []);
 
   useEffect(() => {
     if (!isAdmin) {
-      return; // لا نحمل البيانات لغير المدير
+      return;
     }
 
-    let active = true; // لتجاهل النتيجة إذا غادر المستخدم الصفحة
+    let active = true;
 
-    // تحميل الأوراق التجريبية
     import("../../services/search/sampleSearchData").then(({ samplePapers }) => {
       if (active) {
         setAllPapers([...samplePapers]);
@@ -461,14 +435,13 @@ export function AdminPage() {
 
   useEffect(() => {
     if (!isAdmin) {
-      return; // لا نحمل الحسابات لغير المدير
+      return;
     }
 
-    let active = true; // لتجاهل النتيجة إذا غادر المستخدم الصفحة
-    setAccounts(null); // إظهار حالة التحميل
-    setAccountsError(""); // إخفاء أي خطأ سابق
+    let active = true;
+    setAccounts(null);
+    setAccountsError("");
 
-    // تحميل الحسابات من الخادم (أو من المتصفح في الوضع التجريبي)
     loadAccounts()
       .then((list) => {
         if (active) {
@@ -487,27 +460,25 @@ export function AdminPage() {
   }, [isAdmin, accountsVersion]);
 
   function runSearch(nextQuery: string) {
-    const trimmed = nextQuery.trim(); // حذف المسافات
+    const trimmed = nextQuery.trim();
 
     if (trimmed) {
-      navigate(searchHref(trimmed)); // الانتقال إلى صفحة نتائج البحث
+      navigate(searchHref(trimmed));
     }
   }
 
   function replaceAccount(updated: AdminAccount) {
-    // استبدال الحساب القديم بالحساب بعد التعديل
     setAccounts((current) =>
       current ? current.map((account) => (account.id === updated.id ? updated : account)) : current,
     );
   }
 
-  const refresh = () => setVersion((value) => value + 1); // إعادة رسم الصفحة
-  const papers = (allPapers ?? []).filter((paper) => !isPaperDeleted(paper.id)); // الأوراق غير المحذوفة
+  const refresh = () => setVersion((value) => value + 1);
+  const papers = (allPapers ?? []).filter((paper) => !isPaperDeleted(paper.id));
 
-  let content; // محتوى الصفحة حسب صلاحية المستخدم
+  let content;
 
   if (!isAdmin) {
-    // المستخدم ليس مديراً
     content = (
       <EmptyState
         headingLevel="h1"
@@ -527,13 +498,11 @@ export function AdminPage() {
         <p className="admin__lead">Watch what people search for and manage papers and accounts.</p>
 
         <div className="admin__bar">
-          {/* ملاحظة توضح أي البيانات حقيقية وأيها تجريبية */}
           <p className="admin__sample">
             {ACCOUNTS_ARE_LIVE
               ? "Accounts are live. Papers and search activity are still sample data."
               : "Sample data. The admin endpoints aren’t connected yet."}
           </p>
-          {/* أزرار التبديل بين الأقسام */}
           <div className="admin-switch" role="group" aria-label="View">
             {VIEWS.map((item) => (
               <button
@@ -555,7 +524,6 @@ export function AdminPage() {
           </p>
         ) : (
           <>
-            {/* القسم المختار */}
             {view === "overview" && <Overview papers={papers} accounts={accounts} />}
             {view === "papers" && <PapersView papers={papers} onChange={refresh} />}
             {view === "accounts" && (
@@ -568,7 +536,6 @@ export function AdminPage() {
           </>
         )}
 
-        {/* إعادة ضبط البيانات التجريبية المحفوظة في المتصفح */}
         <div className="admin__foot">
           <span>
             {ACCOUNTS_ARE_LIVE
@@ -579,9 +546,9 @@ export function AdminPage() {
             type="button"
             className="admin__reset"
             onClick={() => {
-              resetAdminDemo(); // حذف التغييرات التجريبية
-              setAccountsVersion((value) => value + 1); // إعادة تحميل الحسابات
-              refresh(); // إعادة رسم الصفحة
+              resetAdminDemo();
+              setAccountsVersion((value) => value + 1);
+              refresh();
             }}
           >
             {ACCOUNTS_ARE_LIVE ? "Reset hidden and deleted papers" : "Reset hidden, deleted and suspended"}

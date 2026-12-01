@@ -1,20 +1,20 @@
-import { getAccounts } from "../../data/demoAuth"; // الحسابات التجريبية (عند عدم استخدام الخادم)
-import { isAccountSuspended, setAccountStatus } from "../../data/demoAdmin"; // حالة الحسابات التجريبية
-import type { AccountStatus } from "../../data/demoAdmin"; // نوع حالة الحساب: active أو suspended
-import type { AccountType } from "../../data/demoAuth"; // نوع الحساب: user أو admin
-import { apiBaseUrl, searchSource } from "../search/searchService"; // عنوان الخادم ومصدر البيانات
+import { getAccounts } from "../../data/demoAuth";
+import { isAccountSuspended, setAccountStatus } from "../../data/demoAdmin";
+import type { AccountStatus } from "../../data/demoAdmin";
+import type { AccountType } from "../../data/demoAuth";
+import { apiBaseUrl, searchSource } from "../search/searchService";
 
-const USES_BACKEND = searchSource === "api"; // هل نستخدم الخادم الحقيقي؟
+const USES_BACKEND = searchSource === "api";
 
-export const ACCOUNTS_ARE_LIVE = USES_BACKEND; // لعرض ملاحظة في الصفحة بأن الحسابات حقيقية
+export const ACCOUNTS_ARE_LIVE = USES_BACKEND;
 
-// بيانات الحساب كما تظهر في لوحة المدير
+
 export interface AdminAccount {
-  id: string; // رقم الحساب (نستخدم البريد كرقم في الوضع التجريبي)
-  fullName: string; // الاسم الكامل
-  email: string; // البريد الإلكتروني
-  accountType: AccountType; // مستخدم أو مدير
-  status: AccountStatus; // نشط أو موقوف
+  id: string;
+  fullName: string;
+  email: string;
+  accountType: AccountType;
+  status: AccountStatus;
 }
 
 const SERVER_DOWN_MESSAGE = "We couldn’t reach AstroThread. Check your connection and try again.";
@@ -22,7 +22,7 @@ const LOAD_FAILED_MESSAGE = "We couldn’t load the accounts. Please try again."
 const CHANGE_FAILED_MESSAGE = "We couldn’t change this account. Please try again.";
 
 function toAdminAccount(data: unknown): AdminAccount | null {
-  // التأكد من أن الرد يحتوي على بيانات حساب صحيحة
+
   if (!data || typeof data !== "object") {
     return null;
   }
@@ -34,7 +34,7 @@ function toAdminAccount(data: unknown): AdminAccount | null {
   }
 
   return {
-    id: String(id), // تحويل الرقم إلى نص ليكون مثل الوضع التجريبي
+    id: String(id),
     fullName,
     email,
     accountType: accountType === "admin" ? "admin" : "user",
@@ -43,7 +43,7 @@ function toAdminAccount(data: unknown): AdminAccount | null {
 }
 
 async function readError(response: Response, fallback: string): Promise<string> {
-  // قراءة رسالة الخطأ من الخادم، أو استخدام الرسالة الاحتياطية
+
   const data: unknown = await response.json().catch(() => null);
 
   if (data && typeof data === "object" && typeof (data as { error?: unknown }).error === "string") {
@@ -55,7 +55,7 @@ async function readError(response: Response, fallback: string): Promise<string> 
 
 export async function loadAccounts(): Promise<AdminAccount[]> {
   if (!USES_BACKEND) {
-    // الوضع التجريبي: الحسابات المحفوظة في المتصفح
+
     return getAccounts().map((account) => ({
       id: account.email,
       fullName: account.fullName,
@@ -65,27 +65,26 @@ export async function loadAccounts(): Promise<AdminAccount[]> {
     }));
   }
 
-  let response: Response; // رد الخادم
+  let response: Response;
 
   try {
     response = await fetch(`${apiBaseUrl}/admin/users`, {
       headers: { Accept: "application/json" },
     });
   } catch {
-    throw new Error(SERVER_DOWN_MESSAGE); // تعذر الوصول إلى الخادم
+    throw new Error(SERVER_DOWN_MESSAGE);
   }
 
   if (!response.ok) {
-    throw new Error(await readError(response, LOAD_FAILED_MESSAGE)); // مثل 403 لغير المدير
+    throw new Error(await readError(response, LOAD_FAILED_MESSAGE));
   }
 
-  const data: unknown = await response.json().catch(() => null); // قراءة قائمة الحسابات
+  const data: unknown = await response.json().catch(() => null);
 
   if (!Array.isArray(data)) {
-    throw new Error(LOAD_FAILED_MESSAGE); // رد غير متوقع
+    throw new Error(LOAD_FAILED_MESSAGE);
   }
 
-  // تحويل كل عنصر وتجاهل العناصر غير الصالحة
   return data.flatMap((item) => {
     const account = toAdminAccount(item);
     return account ? [account] : [];
@@ -97,31 +96,30 @@ export async function changeAccountStatus(
   status: AccountStatus,
 ): Promise<AdminAccount> {
   if (!USES_BACKEND) {
-    setAccountStatus(account.email, status); // الوضع التجريبي: الحفظ في المتصفح
+    setAccountStatus(account.email, status);
     return { ...account, status };
   }
 
-  let response: Response; // رد الخادم
+  let response: Response;
 
   try {
-    // إرسال الحالة الجديدة إلى الخادم
     response = await fetch(`${apiBaseUrl}/admin/users/${encodeURIComponent(account.id)}/status`, {
       method: "PATCH",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
   } catch {
-    throw new Error(SERVER_DOWN_MESSAGE); // تعذر الوصول إلى الخادم
+    throw new Error(SERVER_DOWN_MESSAGE);
   }
 
   if (!response.ok) {
-    throw new Error(await readError(response, CHANGE_FAILED_MESSAGE)); // مثل 403 لحسابات المدراء
+    throw new Error(await readError(response, CHANGE_FAILED_MESSAGE));
   }
 
-  const updated = toAdminAccount(await response.json().catch(() => null)); // الحساب بعد التعديل
+  const updated = toAdminAccount(await response.json().catch(() => null));
 
   if (!updated) {
-    throw new Error(CHANGE_FAILED_MESSAGE); // رد غير متوقع
+    throw new Error(CHANGE_FAILED_MESSAGE);
   }
 
   return updated;

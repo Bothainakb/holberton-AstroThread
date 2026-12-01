@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest';
 import { getReturnPath, buildAuthHref } from './authRedirect';
 import { routes } from './router';

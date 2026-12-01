@@ -1,40 +1,42 @@
-import '@testing-library/jest-dom/vitest'
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
 
 class MemoryStorage {
-  private readonly items = new Map<string, string>()
+  private readonly items = new Map<string, string>();
 
   get length() {
-    return this.items.size
+    return this.items.size;
   }
 
   clear() {
-    this.items.clear()
+    this.items.clear();
   }
 
   getItem(key: string) {
-    return this.items.get(key) ?? null
+    return this.items.get(key) ?? null;
   }
 
   key(index: number) {
-    return [...this.items.keys()][index] ?? null
+    return [...this.items.keys()][index] ?? null;
   }
 
   removeItem(key: string) {
-    this.items.delete(key)
+    this.items.delete(key);
   }
 
   setItem(key: string, value: string) {
-    this.items.set(key, String(value))
+    this.items.set(key, String(value));
   }
 }
 
-for (const name of ['localStorage', 'sessionStorage'] as const) {
-  let works = false
+for (const name of ["localStorage", "sessionStorage"] as const) {
+  let works = false;
 
   try {
-    works = typeof globalThis[name]?.clear === 'function'
+    works = typeof globalThis[name]?.clear === "function";
   } catch {
-    works = false
+    works = false;
   }
 
   if (!works) {
@@ -42,6 +44,10 @@ for (const name of ['localStorage', 'sessionStorage'] as const) {
       value: new MemoryStorage(),
       configurable: true,
       writable: true,
-    })
+    });
   }
 }
+
+afterEach(() => {
+  cleanup();
+});
