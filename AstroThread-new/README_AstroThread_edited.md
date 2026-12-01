@@ -361,23 +361,40 @@ Vite forwards `/api` requests to:
 
 ### 5.5 Run the Checks
 
-Run backend tests:
+Run the backend unit tests (no database needed):
 
 ```bash
 cd AstroThread-new/backend
 python -m unittest discover tests
 ```
 
-Run frontend checks:
+Run the backend integration tests (they need a separate, empty PostgreSQL database whose name contains `test`):
+
+```bash
+createdb astrothread_test
+export TEST_DATABASE_URL=postgresql://postgres:<password>@localhost:5432/astrothread_test
+python -m unittest tests.test_integration -v
+```
+
+On Windows PowerShell, set the variable with `$env:TEST_DATABASE_URL = "postgresql://..."`.
+
+Run the frontend checks:
 
 ```bash
 cd ../frontend
 npm run lint
 npm run build
+npm run test:run
+```
+
+Run the end-to-end tests (Playwright starts the backend and the frontend by itself, using the test database):
+
+```bash
+npx playwright install chromium
+npx playwright test
 ```
 
 ---
-
 ## 6. Sprint Planning
 
 The team used GitHub Projects and GitHub Issues to organize sprint planning, track tasks, and monitor project progress.
@@ -518,24 +535,41 @@ GitHub Issues was used to report, organize, and track bugs during development.
 
 ## 11. Testing Evidence and Results
 
-Testing was performed to verify the backend, frontend, API integration, and complete user journeys.
+AstroThread is tested at three levels: unit tests, integration tests and end-to-end tests. Results below were recorded on December 1, 2026.
 
 ### 11.1 Backend Unit Tests
 
 - Framework: Python `unittest`.
-- Test files: 10.
-- Total tests: 132.
-- External services and database interactions were mocked where appropriate.
-
-Run the tests using:
+- Location: `backend/tests/`.
+- Total tests: 153.
+- The database, OpenAlex, NASA Images, the AI provider and email sending are replaced with mocks, so the tests run in seconds without any external service.
+- `test_otp_service.py` checks the one-time code logic directly: codes are always 6 digits, only a hash is stored, old codes are cancelled, wrong codes are counted, and a code is locked after 5 wrong attempts.
 
 ```bash
 python -m unittest discover tests
 ```
 
-**Recorded result:** 132 tests passed.
+**Recorded result:** 153/153 passed.
 
-### 11.2 Frontend Checks
+### 11.2 Backend Integration Tests
+
+- File: `backend/tests/test_integration.py` (12 tests).
+- The real Flask routes run against a real PostgreSQL test database built from the project's own migration files. Only email sending is replaced, so the test can read the code.
+- Every test starts with empty tables.
+- For safety, the tests refuse to run unless the database name contains `test` and is different from the main `DATABASE_URL`.
+
+| Area | What is checked against the real database |
+|---|---|
+| Sign up | The user is saved unverified, and only a hash of the code is stored |
+| Verify code | The right code verifies the email and signs the user in |
+| Code rules | A code works once, 5 wrong codes lock it, a new code cancels the old one, and there is a 30-second wait between codes |
+| Account status | Unverified accounts cannot log in, and suspended users are signed out and get no code |
+| Recent searches | Only the newest 5 are kept, repeats move to the top without duplicates, and users only see their own searches |
+| Delete account | The user's codes and searches are deleted with the account |
+
+**Recorded result:** 12/12 passed.
+
+### 11.3 Frontend Checks
 
 The frontend was checked using the following commands:
 
@@ -550,39 +584,66 @@ npm run build
 | Lint errors | 0 |
 | Lint warnings | 8 |
 
-### 11.3 Manual Frontend Testing
+### 11.4 Manual Frontend Testing
 
 A manual frontend test plan was prepared with 72 test cases:
 
 - 52 frontend and sample-data test cases.
 - 20 API-related test cases.
 
-### 11.4 Testing Summary
+### 11.5 Testing Summary
 
 | Test Type | Result |
 |---|---|
-| Backend unit tests | 132/132 passed |
+| Backend unit tests | 153/153 passed |
+| Backend integration tests | 12/12 passed |
+| Automated E2E tests (Playwright) | 2/2 passed |
 | Frontend build | Passed |
 | Frontend lint | 0 errors, 8 warnings |
 | Manual E2E scenarios | 4/4 passed |
 
-### 11.5 Testing Evidence
+### 11.6 Testing Evidence
 
-Testing evidence and screenshots are stored in the project repository:
-
-[AstroThread Testing Evidence](https://github.com/Bothainakb/holberton-AstroThread/tree/AstroThread-new/AstroThread-new/testing-evidence)
-
-The evidence folder contains the project's testing materials.
+- Automated E2E screenshots: [`docs/screenshots/`](docs/screenshots/)
+- Manual testing evidence: [AstroThread Testing Evidence](https://github.com/Bothainakb/holberton-AstroThread/tree/AstroThread-new/AstroThread-new/testing-evidence)
 
 ---
-
 ## 12. End-to-End Testing
 
-End-to-end testing was performed manually on the deployed application to verify complete user journeys.
+### 12.1 Automated E2E Tests (Playwright)
+
+The automated end-to-end tests open the website in a real Chromium browser and go through complete user journeys, taking a screenshot at each step.
+
+- Test file: `frontend/e2e/astrothread.e2e.ts`
+- Configuration: `frontend/playwright.config.ts`
+- Playwright starts the Flask backend (on the test database) and the Vite frontend by itself.
+- Search results come from the real OpenAlex API.
+- Sign-up uses a real one-time code. The backend runs with `EMAIL_MODE=console`, and the test reads the code from the backend log.
+
+| Test ID | Scenario | Expected Result | Result |
+|---|---|---|---|
+| E2E-A1 | Search for "black holes" and open a paper | OpenAlex papers are listed and the paper details page opens | Passed |
+| E2E-A2 | Create an account with the one-time code | The account is created and the user is welcomed | Passed |
+
+**Search journey**
+
+| Home | Search results | Paper details |
+|---|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Search results](docs/screenshots/02-search-results.png) | ![Paper details](docs/screenshots/03-paper-details.png) |
+
+**Sign-up journey**
+
+| Sign-up form | Enter the code | Account created |
+|---|---|---|
+| ![Sign-up form](docs/screenshots/04-sign-up.png) | ![Enter the code](docs/screenshots/05-enter-code.png) | ![Account created](docs/screenshots/06-account-created.png) |
+
+**Recorded result:** 2/2 passed.
+
+### 12.2 Manual E2E Tests
+
+Manual end-to-end testing was performed on the deployed application.
 
 **Test Environment:** [AstroThread Live Application](https://astrothread-app.vercel.app)
-
-### E2E Test Scenarios
 
 | Test ID | Scenario | Expected Result | Recorded Result |
 |---|---|---|---|
@@ -591,16 +652,11 @@ End-to-end testing was performed manually on the deployed application to verify 
 | E2E-03 | Sign in using the email verification code and refresh the page | The user remains signed in. | Passed |
 | E2E-04 | Save a topic, open My Thread, and mark a paper as read | The saved topic, learning path, and read paper appear in My Thread. | Passed |
 
-### E2E Results
+**Recorded result:** 4/4 passed.
 
-**Recorded result: 4 out of 4 scenarios passed.**
-
-Testing evidence:
-
-[View E2E Testing Evidence](https://github.com/Bothainakb/holberton-AstroThread/tree/AstroThread-new/AstroThread-new/testing-evidence)
+[View manual E2E testing evidence](https://github.com/Bothainakb/holberton-AstroThread/tree/AstroThread-new/AstroThread-new/testing-evidence)
 
 ---
-
 ## 13. Production Environment
 
 AstroThread is deployed using Vercel for the frontend and backend, with Neon PostgreSQL as the production database.
@@ -860,7 +916,7 @@ The following checklist summarizes the Stage 4 project deliverables.
 | Source Repository | [GitHub Repository](https://github.com/Bothainakb/holberton-AstroThread) | Available |
 | Bug Tracking | [GitHub Issues](https://github.com/Bothainakb/holberton-AstroThread/issues) | Available |
 | Testing Evidence and Results | [Testing Evidence Folder](https://github.com/Bothainakb/holberton-AstroThread/tree/AstroThread-new/AstroThread-new/testing-evidence) | Available |
-| End-to-End Testing | Section 12 | 4/4 recorded as passed |
+| End-to-End Testing | Section 12 | 2/2 automated and 4/4 manual passed |
 | Production Environment | [Live Application](https://astrothread-app.vercel.app) | Deployed |
 | Backend Health Check | [API Health](https://astrothread-api.vercel.app/api/health) | Available |
 
