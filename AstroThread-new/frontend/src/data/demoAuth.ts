@@ -1,48 +1,43 @@
-import { isAccountSuspended } from "./demoAdmin"; // التحقق من إيقاف الحساب (في وضع العرض التجريبي)
-import { apiBaseUrl, searchSource } from "../services/search/searchService"; // عنوان الخادم ومصدر البيانات
-import { forgetMyThread, syncMyThread } from "./myThread"; // مزامنة ومسح بيانات My Thread
+import { isAccountSuspended } from "./demoAdmin";
+import { apiBaseUrl, searchSource } from "../services/search/searchService";
+import { forgetMyThread, syncMyThread } from "./myThread";
 
-export type AccountType = "user" | "admin"; // أنواع الحسابات: مستخدم أو مدير
+export type AccountType = "user" | "admin";
 
-// بيانات المستخدم المسجل دخوله
 export interface DemoSession {
-  fullName: string; // الاسم الكامل
-  email: string; // البريد الإلكتروني
-  accountType: AccountType; // نوع الحساب
+  fullName: string;
+  email: string;
+  accountType: AccountType;
 }
 
-// نتيجة طلب إرسال رمز التحقق
 export type CodeRequestResult =
-  | { ok: true } // تم إرسال الرمز بنجاح
-  | { ok: false; reason: "no-account" | "exists" | "suspended" } // لا يوجد حساب / الحساب موجود / الحساب موقوف
-  | { ok: false; reason: "error"; message: string }; // خطأ آخر مع رسالة توضيحية
+  | { ok: true }
+  | { ok: false; reason: "no-account" | "exists" | "suspended" }
+  | { ok: false; reason: "error"; message: string };
 
-// نتيجة التحقق من الرمز
 export type VerifyResult =
-  | { ok: true; session: DemoSession } // الرمز صحيح مع بيانات المستخدم
-  | { ok: false; message: string }; // الرمز خاطئ مع رسالة الخطأ
+  | { ok: true; session: DemoSession }
+  | { ok: false; message: string };
 
-export const DEMO_ADMIN_EMAIL = "admin@astrothread.demo"; // بريد حساب المدير التجريبي
-export const LOGIN_CODE_LENGTH = 6; // عدد أرقام رمز التحقق
+export const DEMO_ADMIN_EMAIL = "admin@astrothread.demo";
+export const LOGIN_CODE_LENGTH = 6;
 
-const USES_BACKEND = searchSource === "api"; // هل نستخدم الخادم الحقيقي بدلاً من الوضع التجريبي؟
+const USES_BACKEND = searchSource === "api";
 
-export const IS_DEMO_AUTH = !USES_BACKEND; // الوضع التجريبي يعمل فقط عند عدم استخدام الخادم
+export const IS_DEMO_AUTH = !USES_BACKEND;
 
-const ACCOUNTS_STORAGE_KEY = "astrothread-demo-accounts"; // مفتاح حفظ الحسابات التجريبية في المتصفح
-const SESSION_STORAGE_KEY = "astrothread-demo-session"; // مفتاح حفظ بيانات الجلسة في المتصفح
-const MY_THREAD_STORAGE_PREFIX = "astrothread-my-thread:"; // بداية مفتاح حفظ بيانات My Thread لكل مستخدم
-const DEMO_DELAY_MS = 700; // تأخير وهمي لمحاكاة الاتصال بالخادم
-const DEMO_SAVE_DELAY_MS = 400; // تأخير وهمي عند الحفظ
-const SESSION_CHECK_TIMEOUT_MS = 3000; // أقصى مدة انتظار عند التحقق من الجلسة
+const ACCOUNTS_STORAGE_KEY = "astrothread-demo-accounts";
+const SESSION_STORAGE_KEY = "astrothread-demo-session";
+const MY_THREAD_STORAGE_PREFIX = "astrothread-my-thread:";
+const DEMO_DELAY_MS = 700;
+const DEMO_SAVE_DELAY_MS = 400;
+const SESSION_CHECK_TIMEOUT_MS = 3000;
 
-// رسائل الأخطاء التي تظهر للمستخدم
 const WRONG_CODE_MESSAGE = "This code is incorrect or has expired. Check it, or send a new code.";
 const SERVER_DOWN_MESSAGE = "We couldn’t reach AstroThread. Check your connection and try again.";
-const SAVE_NAME_FAILED_MESSAGE = "We couldn’t save your name. Please try again."; // فشل حفظ الاسم
-const DELETE_FAILED_MESSAGE = "We couldn’t delete your account. Please try again."; // فشل حذف الحساب
+const SAVE_NAME_FAILED_MESSAGE = "We couldn’t save your name. Please try again.";
+const DELETE_FAILED_MESSAGE = "We couldn’t delete your account. Please try again.";
 
-// حسابات موجودة دائماً في الوضع التجريبي
 const builtInAccounts: DemoSession[] = [
   {
     fullName: "AstroThread Admin",
@@ -52,83 +47,76 @@ const builtInAccounts: DemoSession[] = [
 ];
 
 function wait(milliseconds: number) {
-  // الانتظار لمدة محددة (لمحاكاة سرعة الخادم)
   return new Promise<void>((resolve) => {
     window.setTimeout(resolve, milliseconds);
   });
 }
 
 function normalizeEmail(email: string) {
-  return email.trim().toLowerCase(); // حذف المسافات وتحويل البريد إلى أحرف صغيرة
+  return email.trim().toLowerCase();
 }
 
 function readSavedAccounts(): DemoSession[] {
   try {
-    const raw = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY); // قراءة الحسابات المحفوظة
-    const parsed: unknown = raw ? JSON.parse(raw) : []; // تحويل النص إلى بيانات
-    return Array.isArray(parsed) ? (parsed as DemoSession[]) : []; // التأكد من أنها قائمة
+    const raw = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? (parsed as DemoSession[]) : [];
   } catch {
-    return []; // إرجاع قائمة فارغة عند حدوث خطأ
+    return [];
   }
 }
 
 function writeSavedAccounts(accounts: DemoSession[]) {
   try {
-    window.localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts)); // حفظ الحسابات في المتصفح
+    window.localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
   } catch {
-    // تجاهل الخطأ إذا كان التخزين غير متاح
   }
 }
 
 function saveAccount(account: DemoSession) {
-  // حذف النسخة القديمة من الحساب ثم إضافة النسخة الجديدة
   const accounts = readSavedAccounts().filter((item) => item.email !== account.email);
   writeSavedAccounts([...accounts, account]);
 }
 
 function findAccount(email: string): DemoSession | undefined {
-  const normalizedEmail = normalizeEmail(email); // توحيد شكل البريد قبل البحث
-  // البحث في الحسابات المحفوظة والحسابات الثابتة
+  const normalizedEmail = normalizeEmail(email);
+
   return [...readSavedAccounts(), ...builtInAccounts].find(
     (account) => account.email === normalizedEmail,
   );
 }
 
 export function getAccounts(): DemoSession[] {
-  const accounts: DemoSession[] = []; // قائمة الحسابات بدون تكرار
+  const accounts: DemoSession[] = [];
 
   [...readSavedAccounts(), ...builtInAccounts].forEach((account) => {
-    // إضافة الحساب فقط إذا لم يكن موجوداً مسبقاً
     if (!accounts.some((item) => item.email === account.email)) {
       accounts.push(account);
     }
   });
 
-  return accounts; // إرجاع جميع الحسابات
+  return accounts;
 }
 
 function saveSession(session: DemoSession) {
   try {
-    window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session)); // حفظ بيانات المستخدم المسجل دخوله
+    window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
   } catch {
-    // تجاهل الخطأ إذا كان التخزين غير متاح
   }
 }
 
 function clearSession() {
   try {
-    window.localStorage.removeItem(SESSION_STORAGE_KEY); // حذف بيانات الجلسة من المتصفح
+    window.localStorage.removeItem(SESSION_STORAGE_KEY);
   } catch {
-    // تجاهل الخطأ إذا كان التخزين غير متاح
   }
 }
 
 export function getCurrentSession(): DemoSession | null {
   try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY); // قراءة بيانات الجلسة
-    const parsed: unknown = raw ? JSON.parse(raw) : null; // تحويل النص إلى بيانات
+    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
 
-    // التأكد من أن البيانات تحتوي على البريد والاسم
     if (
       parsed &&
       typeof parsed === "object" &&
@@ -136,195 +124,182 @@ export function getCurrentSession(): DemoSession | null {
       "fullName" in parsed
     ) {
       const session = parsed as DemoSession;
-      // الحساب الموقوف يتم تسجيل خروجه تلقائياً
       return isAccountSuspended(session.email) ? null : session;
     }
 
-    return null; // لا يوجد مستخدم مسجل دخوله
+    return null;
   } catch {
-    return null; // بيانات غير صالحة
+    return null;
   }
 }
 
 export function signOut() {
-  const session = getCurrentSession(); // جلب المستخدم الحالي قبل الحذف
-  clearSession(); // حذف الجلسة من المتصفح
+  const session = getCurrentSession();
+  clearSession();
 
   if (session) {
-    forgetMyThread(session.email); // حذف بيانات My Thread المحفوظة في المتصفح
+    forgetMyThread(session.email);
   }
 
   if (USES_BACKEND) {
-    // إبلاغ الخادم بتسجيل الخروج (keepalive يكمل الطلب حتى لو انتقلت الصفحة)
     fetch(`${apiBaseUrl}/auth/logout`, { method: "POST", keepalive: true }).catch(() => {
     });
   }
 }
 
 function isValidDemoCode(code: string) {
-  // في الوضع التجريبي يُقبل أي رمز مكون من 6 أرقام
   return new RegExp(`^\\d{${LOGIN_CODE_LENGTH}}$`).test(code.trim());
 }
 
-// رسالة تظهر عند محاولة دخول حساب موقوف
 export const SUSPENDED_MESSAGE =
   "This account is suspended. Contact the AstroThread team for help.";
 
-// شكل الرد القادم من الخادم
 interface ApiAnswer {
-  status: number; // كود الحالة (مثل 200 أو 404)
-  data: Record<string, unknown>; // البيانات بصيغة JSON
+  status: number;
+  data: Record<string, unknown>;
 }
 
 async function sendJson(method: string, path: string, body?: unknown): Promise<ApiAnswer> {
-  // إرسال طلب إلى الخادم بأي نوع (POST أو PATCH أو DELETE)
   const response = await fetch(`${apiBaseUrl}${path}`, {
-    method, // نوع الطلب
-    headers: { Accept: "application/json", "Content-Type": "application/json" }, // نرسل ونستقبل JSON
-    body: body === undefined ? undefined : JSON.stringify(body), // إرسال البيانات فقط إذا وُجدت
+    method,
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data: unknown = await response.json().catch(() => null); // قراءة الرد (أو null إذا كان فارغاً)
+  const data: unknown = await response.json().catch(() => null);
 
   return {
-    status: response.status, // كود الحالة
-    data: data && typeof data === "object" ? (data as Record<string, unknown>) : {}, // البيانات أو كائن فارغ
+    status: response.status,
+    data: data && typeof data === "object" ? (data as Record<string, unknown>) : {},
   };
 }
 
 function postJson(path: string, body: unknown): Promise<ApiAnswer> {
-  return sendJson("POST", path, body); // اختصار لإرسال طلب POST
+  return sendJson("POST", path, body);
 }
 
 function errorText(data: Record<string, unknown>, fallback: string): string {
-  // استخدام رسالة الخطأ من الخادم، أو الرسالة الاحتياطية إذا لم توجد
   return typeof data.error === "string" && data.error ? data.error : fallback;
 }
 
 function toSession(data: Record<string, unknown>): DemoSession | null {
-  const { fullName, email, accountType } = data; // استخراج بيانات المستخدم من الرد
+  const { fullName, email, accountType } = data;
 
-  // التأكد من وجود الاسم والبريد
   if (typeof fullName !== "string" || typeof email !== "string") {
     return null;
   }
 
-  // إرجاع بيانات الجلسة (أي نوع غير admin يعتبر user)
   return { fullName, email, accountType: accountType === "admin" ? "admin" : "user" };
 }
 
 async function verifyWithBackend(email: string, code: string): Promise<VerifyResult> {
   try {
-    // إرسال البريد والرمز إلى الخادم للتحقق
     const { status, data } = await postJson("/auth/verify", {
       email: normalizeEmail(email),
       code: code.trim(),
     });
-    const session = status === 200 ? toSession(data) : null; // بيانات المستخدم عند النجاح
+    const session = status === 200 ? toSession(data) : null;
 
     if (!session) {
-      return { ok: false, message: errorText(data, WRONG_CODE_MESSAGE) }; // الرمز غير صحيح
+      return { ok: false, message: errorText(data, WRONG_CODE_MESSAGE) };
     }
 
-    saveSession(session); // حفظ الجلسة في المتصفح
-    await syncMyThread(session.email); // مزامنة بيانات My Thread مع الخادم
-    return { ok: true, session }; // تم تسجيل الدخول
+    saveSession(session);
+    await syncMyThread(session.email);
+    return { ok: true, session };
   } catch {
-    return { ok: false, message: SERVER_DOWN_MESSAGE }; // تعذر الوصول إلى الخادم
+    return { ok: false, message: SERVER_DOWN_MESSAGE };
   }
 }
 
 export async function syncSession(): Promise<void> {
   if (!USES_BACKEND) {
-    return; // لا حاجة للمزامنة في الوضع التجريبي
+    return;
   }
 
-  const controller = new AbortController(); // لإلغاء الطلب إذا تأخر
-  const timer = window.setTimeout(() => controller.abort(), SESSION_CHECK_TIMEOUT_MS); // إلغاء بعد 3 ثوانٍ
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), SESSION_CHECK_TIMEOUT_MS);
 
   try {
-    // سؤال الخادم: من هو المستخدم المسجل دخوله؟
     const response = await fetch(`${apiBaseUrl}/auth/me`, {
       signal: controller.signal,
       headers: { Accept: "application/json" },
     });
 
     if (response.status === 401) {
-      clearSession(); // الجلسة انتهت في الخادم، نحذفها من المتصفح
+      clearSession();
       return;
     }
 
     if (response.ok) {
-      const data: unknown = await response.json(); // قراءة بيانات المستخدم
+      const data: unknown = await response.json();
       const session =
         data && typeof data === "object" ? toSession(data as Record<string, unknown>) : null;
 
       if (session) {
-        saveSession(session); // تحديث الجلسة بأحدث البيانات من الخادم
+        saveSession(session);
       }
     }
   } catch {
-    // تجاهل الخطأ والإبقاء على الجلسة الحالية
   } finally {
-    window.clearTimeout(timer); // إيقاف مؤقت الإلغاء
+    window.clearTimeout(timer);
   }
 }
 
 export async function requestLoginCode(email: string): Promise<CodeRequestResult> {
   if (USES_BACKEND) {
     try {
-      // طلب إرسال رمز تسجيل الدخول إلى البريد
       const { status, data } = await postJson("/auth/login", { email: normalizeEmail(email) });
 
       if (status === 200) {
-        return { ok: true }; // تم إرسال الرمز
+        return { ok: true };
       }
 
       if (status === 404) {
-        return { ok: false, reason: "no-account" }; // لا يوجد حساب بهذا البريد
+        return { ok: false, reason: "no-account" };
       }
 
       if (status === 403) {
-        return { ok: false, reason: "suspended" }; // الحساب موقوف من قبل المدير
+        return { ok: false, reason: "suspended" };
       }
 
-      return { ok: false, reason: "error", message: errorText(data, SERVER_DOWN_MESSAGE) }; // خطأ آخر
+      return { ok: false, reason: "error", message: errorText(data, SERVER_DOWN_MESSAGE) };
     } catch {
-      return { ok: false, reason: "error", message: SERVER_DOWN_MESSAGE }; // تعذر الوصول إلى الخادم
+      return { ok: false, reason: "error", message: SERVER_DOWN_MESSAGE };
     }
   }
 
-  await wait(DEMO_DELAY_MS); // الوضع التجريبي: محاكاة الانتظار
-  
+  await wait(DEMO_DELAY_MS);
+
   if (!findAccount(email)) {
-    return { ok: false, reason: "no-account" }; // الحساب غير موجود
+    return { ok: false, reason: "no-account" };
   }
 
   if (isAccountSuspended(email)) {
-    return { ok: false, reason: "suspended" }; // الحساب موقوف
+    return { ok: false, reason: "suspended" };
   }
 
-  return { ok: true }; // "تم إرسال" الرمز (لا يُرسل بريد فعلي في الوضع التجريبي)
+  return { ok: true };
 }
 
 export async function verifyLoginCode(email: string, code: string): Promise<VerifyResult> {
   if (USES_BACKEND) {
-    return verifyWithBackend(email, code); // التحقق من الرمز عبر الخادم
+    return verifyWithBackend(email, code);
   }
 
-  await wait(DEMO_DELAY_MS); // الوضع التجريبي: محاكاة الانتظار
+  await wait(DEMO_DELAY_MS);
 
-  const account = findAccount(email); // البحث عن الحساب
+  const account = findAccount(email);
 
   if (account && isAccountSuspended(account.email)) {
-    return { ok: false, message: SUSPENDED_MESSAGE }; // الحساب موقوف
+    return { ok: false, message: SUSPENDED_MESSAGE };
   }
 
   if (!account || !isValidDemoCode(code)) {
-    return { ok: false, message: WRONG_CODE_MESSAGE }; // الحساب غير موجود أو الرمز غير صالح
+    return { ok: false, message: WRONG_CODE_MESSAGE };
   }
 
-  saveSession(account); // حفظ الجلسة
-  return { ok: true, session: account }; // تم تسجيل الدخول
+  saveSession(account);
+  return { ok: true, session: account };
 }
 
 export async function requestSignUpCode(
@@ -333,29 +308,28 @@ export async function requestSignUpCode(
 ): Promise<CodeRequestResult> {
   if (USES_BACKEND) {
     try {
-      // إنشاء الحساب وطلب إرسال رمز التحقق
       const { status, data } = await postJson("/auth/signup", {
         fullName: fullName.trim(),
         email: normalizeEmail(email),
-        accountType: "user", // التسجيل العام ينشئ حساب مستخدم عادي فقط
+        accountType: "user",
       });
 
       if (status === 201) {
-        return { ok: true }; // تم إنشاء الحساب وإرسال الرمز
+        return { ok: true };
       }
 
       if (status === 409) {
-        return { ok: false, reason: "exists" }; // البريد مسجل مسبقاً
+        return { ok: false, reason: "exists" };
       }
 
-      return { ok: false, reason: "error", message: errorText(data, SERVER_DOWN_MESSAGE) }; // خطأ آخر
+      return { ok: false, reason: "error", message: errorText(data, SERVER_DOWN_MESSAGE) };
     } catch {
-      return { ok: false, reason: "error", message: SERVER_DOWN_MESSAGE }; // تعذر الوصول إلى الخادم
+      return { ok: false, reason: "error", message: SERVER_DOWN_MESSAGE };
     }
   }
 
-  await wait(DEMO_DELAY_MS); // الوضع التجريبي: محاكاة الانتظار
-  return findAccount(email) ? { ok: false, reason: "exists" } : { ok: true }; // رفض البريد المكرر
+  await wait(DEMO_DELAY_MS);
+  return findAccount(email) ? { ok: false, reason: "exists" } : { ok: true };
 }
 
 export async function verifySignUpCode(
@@ -364,108 +338,101 @@ export async function verifySignUpCode(
   code: string,
 ): Promise<VerifyResult> {
   if (USES_BACKEND) {
-    return verifyWithBackend(email, code); // نفس مسار التحقق المستخدم في تسجيل الدخول
+    return verifyWithBackend(email, code);
   }
 
-  await wait(DEMO_DELAY_MS); // الوضع التجريبي: محاكاة الانتظار
+  await wait(DEMO_DELAY_MS);
 
   if (!isValidDemoCode(code)) {
-    return { ok: false, message: WRONG_CODE_MESSAGE }; // الرمز غير صالح
+    return { ok: false, message: WRONG_CODE_MESSAGE };
   }
 
-  // إنشاء الحساب التجريبي الجديد
   const account: DemoSession = {
     fullName: fullName.trim(),
     email: normalizeEmail(email),
     accountType: "user",
   };
 
-  saveAccount(account); // حفظ الحساب
-  saveSession(account); // تسجيل دخول المستخدم مباشرة
+  saveAccount(account);
+  saveSession(account);
 
   return { ok: true, session: account };
 }
 
 export async function updateFullName(email: string, fullName: string): Promise<DemoSession> {
   if (USES_BACKEND) {
-    let answer: ApiAnswer; // رد الخادم
+    let answer: ApiAnswer;
 
     try {
-      // إرسال الاسم الجديد إلى الخادم
       answer = await sendJson("PATCH", "/auth/me", { fullName: fullName.trim() });
     } catch {
-      throw new Error(SERVER_DOWN_MESSAGE); // تعذر الوصول إلى الخادم
+      throw new Error(SERVER_DOWN_MESSAGE);
     }
 
-    const session = answer.status === 200 ? toSession(answer.data) : null; // بيانات المستخدم بعد التعديل
+    const session = answer.status === 200 ? toSession(answer.data) : null;
 
     if (!session) {
-      throw new Error(errorText(answer.data, SAVE_NAME_FAILED_MESSAGE)); // فشل الحفظ مع رسالة الخادم
+      throw new Error(errorText(answer.data, SAVE_NAME_FAILED_MESSAGE));
     }
 
-    saveSession(session); // تحديث الجلسة ليظهر الاسم الجديد مباشرة
+    saveSession(session);
     return session;
   }
 
-  await wait(DEMO_SAVE_DELAY_MS); // الوضع التجريبي: محاكاة الانتظار
+  await wait(DEMO_SAVE_DELAY_MS);
 
-  const current = findAccount(email); // الحساب الحالي
+  const current = findAccount(email);
   const account: DemoSession = {
-    fullName: fullName.trim(), // الاسم الجديد
+    fullName: fullName.trim(),
     email: normalizeEmail(email),
-    accountType: current?.accountType ?? "user", // الإبقاء على نوع الحساب
+    accountType: current?.accountType ?? "user",
   };
 
-  saveAccount(account); // حفظ الحساب بعد التعديل
-  saveSession(account); // تحديث الجلسة
+  saveAccount(account);
+  saveSession(account);
 
   return account;
 }
 
 export async function deleteAccount(email: string): Promise<void> {
-  const normalizedEmail = normalizeEmail(email); // توحيد شكل البريد
+  const normalizedEmail = normalizeEmail(email);
 
   if (USES_BACKEND) {
-    let answer: ApiAnswer; // رد الخادم
+    let answer: ApiAnswer;
 
     try {
-      answer = await sendJson("DELETE", "/auth/me"); // طلب حذف الحساب من الخادم
+      answer = await sendJson("DELETE", "/auth/me");
     } catch {
-      throw new Error(SERVER_DOWN_MESSAGE); // تعذر الوصول إلى الخادم
+      throw new Error(SERVER_DOWN_MESSAGE);
     }
 
     if (answer.status !== 204) {
-      throw new Error(errorText(answer.data, DELETE_FAILED_MESSAGE)); // فشل الحذف
+      throw new Error(errorText(answer.data, DELETE_FAILED_MESSAGE));
     }
 
     try {
-      // حذف بيانات My Thread الخاصة بالمستخدم من المتصفح
       window.localStorage.removeItem(`${MY_THREAD_STORAGE_PREFIX}${normalizedEmail}`);
     } catch {
-      // تجاهل الخطأ إذا كان التخزين غير متاح
     }
 
-    signOut(); // تسجيل الخروج بعد الحذف
+    signOut();
     return;
   }
 
-  await wait(DEMO_DELAY_MS); // الوضع التجريبي: محاكاة الانتظار
+  await wait(DEMO_DELAY_MS);
 
   if (normalizedEmail === DEMO_ADMIN_EMAIL) {
-    return; // لا يمكن حذف حساب المدير التجريبي
+    return;
   }
 
-  // حذف الحساب من قائمة الحسابات المحفوظة
   writeSavedAccounts(
     readSavedAccounts().filter((account) => account.email !== normalizedEmail),
   );
 
   try {
-    // حذف بيانات My Thread الخاصة بالمستخدم من المتصفح
     window.localStorage.removeItem(`${MY_THREAD_STORAGE_PREFIX}${normalizedEmail}`);
   } catch {
-    // تجاهل الخطأ إذا كان التخزين غير متاح
   }
 
-  signOut(); // تسجيل الخروج بعد الحذف
+  signOut();
 }
