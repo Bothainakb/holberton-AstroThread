@@ -1,11 +1,11 @@
-import { afterEach } from "vitest";
-import { cleanup } from "@testing-library/react";
+
+import { afterEach, describe, it, expect } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { SiteFooter } from "./SiteFooter";
+
 afterEach(() => {
   cleanup();
 });
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { SiteFooter } from "./SiteFooter";
 
 describe("SiteFooter", () => {
   it("renders the footer", () => {
@@ -30,6 +30,19 @@ describe("SiteFooter", () => {
     expect(
       screen.getByText("Explore scientific discoveries.")
     ).toBeInTheDocument();
+  });
+
+  it("links to the Landing Page, FAQ page, and email contact", () => {
+    render(<SiteFooter />);
+
+    expect(screen.getByRole("link", { name: "About Us" }))
+      .toHaveAttribute("href", "/AstroThread-Landing/index.html");
+
+    expect(screen.getByRole("link", { name: "FAQ" }))
+      .toHaveAttribute("href", "/info#faq");
+
+    expect(screen.getByRole("link", { name: "Contact" }))
+      .toHaveAttribute("href", "mailto:bothainaalaadana@gmail.com");
   });
 
   it("renders the current year and app name", () => {

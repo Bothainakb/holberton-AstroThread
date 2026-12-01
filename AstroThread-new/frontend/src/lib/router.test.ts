@@ -148,4 +148,20 @@ describe("navigate", () => {
 
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
+
+  it("scrolls to the section named in the hash", () => {
+    const section = document.createElement("section");
+    section.id = "faq";
+    section.scrollIntoView = vi.fn();
+    document.body.appendChild(section);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      callback(0);
+      return 0;
+    });
+
+    navigate("/#faq");
+
+    expect(section.scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
+    section.remove();
+  });
 });

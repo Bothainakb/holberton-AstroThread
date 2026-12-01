@@ -6,6 +6,7 @@ import { PaperDetailsPage } from './pages/PaperDetails/PaperDetailsPage'
 import { MyThreadPage } from './pages/MyThread/MyThreadPage'
 import { ProfilePage } from './pages/Profile/ProfilePage'
 import { AdminPage } from './pages/Admin/AdminPage'
+import { InfoPage } from './pages/Info/InfoPage'
 import { NotFoundPage } from './pages/NotFound/NotFoundPage'
 import { getRouteId, routes, useLocation, useInternalLinkNavigation } from './lib/router'
 
@@ -16,6 +17,10 @@ function App() {
 
   if (pathname === routes.home) {
     return <HomePage />
+  }
+
+  if (pathname === '/info') {
+    return <InfoPage />
   }
 
   if (pathname === routes.signIn) {

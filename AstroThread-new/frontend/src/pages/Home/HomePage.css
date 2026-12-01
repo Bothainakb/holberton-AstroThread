@@ -9,11 +9,11 @@
 .home-page__main {
   display: flex;
   flex: 1;
+  flex-direction: column;
 }
 
 .home-page__hero {
   display: flex;
-  flex: 1;
   justify-content: center;
   padding: var(--space-6) var(--page-gutter) var(--space-10);
 }
