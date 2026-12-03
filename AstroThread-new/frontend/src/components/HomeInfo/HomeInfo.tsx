@@ -7,24 +7,12 @@ interface FaqItem {
 }
 
 const TEAM_EMAIL = "bothainaalaadana@gmail.com";
-const GITHUB_URL = "https://github.com/Bothainakb/holberton-AstroThread";
-const GITHUB_LABEL = "Bothainakb/holberton-AstroThread";
 
 function MailIcon() {
   return (
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
       <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
       <path d="m4 7 8 6 8-6" />
-    </svg>
-  );
-}
-
-function CodeIcon() {
-  return (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m8 7-5 5 5 5" />
-      <path d="m16 7 5 5-5 5" />
-      <path d="m14 4-4 16" />
     </svg>
   );
 }
@@ -135,23 +123,6 @@ export function HomeInfo() {
                   href={`mailto:${TEAM_EMAIL}`}
                 >
                   {TEAM_EMAIL}
-                </a>
-              </span>
-            </li>
-
-            <li className="home-info__channel">
-              <span className="home-info__channel-icon">
-                <CodeIcon />
-              </span>
-              <span className="home-info__channel-body">
-                <span className="home-info__channel-label">GitHub</span>
-                <a
-                  className="home-info__channel-value"
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {GITHUB_LABEL}
                 </a>
               </span>
             </li>
