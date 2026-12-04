@@ -125,7 +125,7 @@ def to_paper(work):
     names = author_list(work.get("authorships"))
     location = work.get("best_oa_location")
     open_access = work.get("open_access")
-        return {
+    return {
         "openalex_id": openalex_id,
         "title": " ".join(title.split()),
         "authors": short_authors(names),
@@ -144,7 +144,6 @@ def to_paper(work):
 
 def web_link(value):
     return value if isinstance(value, str) and value.startswith(("https://", "http://")) else None
-                }
 
 
 def nested_name(parent, key):
