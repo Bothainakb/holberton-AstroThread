@@ -11,8 +11,8 @@ WORKS_URL = "https://api.openalex.org/works"
 PHYSICS_AND_ASTRONOMY_FIELD = 31
 FIELDS = (
     "id,display_name,publication_year,doi,authorships,abstract_inverted_index,"
-    "cited_by_count,primary_location,primary_topic,keywords"
-)
+    "cited_by_count,primary_location,primary_topic,keywords,open_access,best_oa_location"
+    )
 
 TIMEOUT_SECONDS = 8
 MAX_RESPONSE_BYTES = 2_000_000
@@ -123,7 +123,9 @@ def to_paper(work):
     cited_by = work.get("cited_by_count")
     doi = work.get("doi")
     names = author_list(work.get("authorships"))
-    return {
+    location = work.get("best_oa_location")
+    open_access = work.get("open_access")
+        return {
         "openalex_id": openalex_id,
         "title": " ".join(title.split()),
         "authors": short_authors(names),
@@ -135,7 +137,14 @@ def to_paper(work):
         "venue": nested_name(work.get("primary_location"), "source"),
         "topic": nested_name(work, "primary_topic"),
         "keywords": keyword_names(work.get("keywords")),
+        "pdf_url": web_link(location.get("pdf_url") if isinstance(location, dict) else None),
+        "is_open_access": bool(open_access.get("is_oa")) if isinstance(open_access, dict) else False,
     }
+
+
+def web_link(value):
+    return value if isinstance(value, str) and value.startswith(("https://", "http://")) else None
+                }
 
 
 def nested_name(parent, key):
