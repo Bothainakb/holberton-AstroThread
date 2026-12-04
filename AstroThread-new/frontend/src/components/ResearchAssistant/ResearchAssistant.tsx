@@ -29,7 +29,7 @@ const QUICK_QUESTIONS = [
 ] as const;
 
 const USES_AI = searchSource === "api";
-const LIVE_NOTE = "Written by AI from this paper’s abstract.";
+const LIVE_NOTE = "Written by AI. “From the paper” uses only this paper’s abstract.";
 const ERROR_NOTE = "No answer this time. You can ask again.";
 const DEMO_NOTE = "Answer from this paper’s details. Live AI answers aren’t connected yet.";
 const SAVED_NOTE = "Answer from this paper’s saved details.";

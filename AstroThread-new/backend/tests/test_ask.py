@@ -88,10 +88,37 @@ class AskRouteTests(unittest.TestCase):
         self.assertEqual(self.ask({"question": "Why?"}, paper_id=999).status_code, 404)
         self.urlopen.assert_not_called()
 
-    def test_paper_without_abstract_is_422(self):
+    def test_paper_without_abstract_still_gets_background(self):
         self.get.return_value = {**PAPER, "abstract": None}
-        self.assertEqual(self.ask({"question": "What did they find?"}).status_code, 422)
-        self.urlopen.assert_not_called()
+
+        response = self.ask({"question": "What did they find?"})
+
+        self.assertEqual(response.status_code, 200)
+        sent = json.loads(self.urlopen.call_args.args[0].data)
+        self.assertIn("ABSTRACT: (not available)", sent["messages"][1]["content"])
+
+    def test_answer_parts_are_labelled(self):
+        self.urlopen.return_value = ai_answer(json.dumps({
+            "fromPaper": "The abstract doesn't say.",
+            "background": "Black holes slowly lose mass through Hawking radiation.",
+        }))
+
+        answer = self.ask({"question": "How long do they live?"}).get_json()["answer"]
+
+        self.assertEqual(answer, (
+            "From the paper: The abstract doesn't say.\n\n"
+            "General background (not from this paper): "
+            "Black holes slowly lose mass through Hawking radiation."
+        ))
+
+    def test_empty_background_is_left_out(self):
+        self.urlopen.return_value = ai_answer(json.dumps({
+            "fromPaper": "They predict radiation.", "background": "",
+        }))
+
+        answer = self.ask({"question": "What did they find?"}).get_json()["answer"]
+
+        self.assertEqual(answer, "From the paper: They predict radiation.")
 
     def test_only_post_is_allowed(self):
         self.assertEqual(self.client.get("/api/papers/7/ask").status_code, 405)

@@ -153,7 +153,7 @@ describe("ResearchAssistant", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText("Written by AI from this paper’s abstract."),
+      screen.getByText("Written by AI. “From the paper” uses only this paper’s abstract."),
     ).toBeInTheDocument();
   });
 
