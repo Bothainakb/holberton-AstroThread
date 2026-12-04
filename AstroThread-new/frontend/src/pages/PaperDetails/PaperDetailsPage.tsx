@@ -21,6 +21,9 @@ import { searchSource } from "../../services/search/searchService";
 import type { PaperDetails, PaperSummary } from "../../types/research";
 import "./PaperDetailsPage.css";
 
+const NO_ABSTRACT =
+  "The publisher doesn’t share this paper’s abstract. Open the full paper to read it.";
+
 interface PaperDetailsPageProps {
   paperId: string;
 }
