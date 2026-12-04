@@ -20,7 +20,7 @@ MAX_PAPERS = 20
 MAX_AUTHORS = 3
 MAX_AUTHOR_LIST = 10
 MAX_KEYWORDS = 6
-MAX_ABSTRACT_LENGTH = 1200
+MAX_ABSTRACT_LENGTH = 4000
 LOOKUP_CANDIDATES = 5
 TITLE_MATCH_RATIO = 0.85
 
@@ -40,7 +40,7 @@ class OpenAlexTimeout(OpenAlexError):
 def search_papers(query):
     params = urlencode({
         "search": query,
-        "filter": f"type:article,primary_topic.field.id:{PHYSICS_AND_ASTRONOMY_FIELD}",
+        "filter": f"type:article,has_abstract:true,primary_topic.field.id:{PHYSICS_AND_ASTRONOMY_FIELD}",
         "per-page": MAX_PAPERS,
         "select": FIELDS,
     })
