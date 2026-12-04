@@ -71,19 +71,13 @@ describe("HomeInfo", () => {
     );
   });
 
-  it("renders the GitHub project link correctly", () => {
+  it("does not show a GitHub link", () => {
     render(<HomeInfo />);
 
-    const githubLink = screen.getByRole("link", {
-      name: "Bothainakb/holberton-AstroThread",
-    });
-
-    expect(githubLink).toHaveAttribute(
-      "href",
-      "https://github.com/Bothainakb/holberton-AstroThread",
-    );
-
-    expect(githubLink).toHaveAttribute("target", "_blank");
+    expect(screen.queryByRole("link", { name: /github/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Bothainakb/holberton-AstroThread" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders a link from FAQ to Contact Us", () => {

@@ -340,4 +340,46 @@ describe("PaperDetailsPage", () => {
       screen.getByText("Research Assistant")
     ).toBeInTheDocument();
   });
+
+  it("links to the free PDF for open-access papers", async () => {
+    mocks.getPaper.mockResolvedValue({
+      ...mockPaper,
+      url: "https://doi.org/10.1000/black-holes",
+      pdfUrl: "https://arxiv.org/pdf/1602.03837",
+      isOpenAccess: true,
+    });
+
+    renderPage();
+
+    const link = await screen.findByRole("link", { name: "Read free PDF" });
+    expect(link).toHaveAttribute("href", "https://arxiv.org/pdf/1602.03837");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(screen.getByText("Open access")).toBeInTheDocument();
+  });
+
+  it("links to the publisher when there is no free PDF", async () => {
+    mocks.getPaper.mockResolvedValue({
+      ...mockPaper,
+      url: "https://doi.org/10.1000/black-holes",
+    });
+
+    renderPage();
+
+    expect(
+      await screen.findByRole("link", { name: "Read on publisher site" })
+    ).toHaveAttribute("href", "https://doi.org/10.1000/black-holes");
+    expect(screen.queryByText("Open access")).not.toBeInTheDocument();
+  });
+
+  it("explains when the abstract is missing", async () => {
+    mocks.getPaper.mockResolvedValue({ ...mockPaper, abstract: "" });
+
+    renderPage();
+
+    expect(
+      await screen.findByText(
+        "The publisher doesn’t share this paper’s abstract. Open the full paper to read it."
+      )
+    ).toBeInTheDocument();
+  });
 });
