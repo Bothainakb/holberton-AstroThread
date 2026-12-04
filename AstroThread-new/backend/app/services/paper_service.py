@@ -38,7 +38,10 @@ def to_summary(paper, fallback_topic=None):
         "abstract": paper.get("abstract") or "",
         "url": paper.get("url"),
         "citedByCount": paper.get("cited_by_count"),
+        "pdfUrl": paper.get("pdf_url"),
+        "isOpenAccess": bool(paper.get("is_open_access")),
     }
+    
 
 
 def get_paper(cur, paper_id):
@@ -62,10 +65,10 @@ def get_paper(cur, paper_id):
         return None
     paper = row_to_paper(row)
     paper.update({
-        "method": row[11],
-        "main_finding": row[12],
-        "why_it_matters": row[13],
-        "search_topic": row[14],
+         "method": row[13],
+        "main_finding": row[14],
+        "why_it_matters": row[15],
+        "search_topic": row[16],
     })
     return paper
 
