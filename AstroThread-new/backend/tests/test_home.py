@@ -240,8 +240,8 @@ class OpenAlexTests(unittest.TestCase):
             "keywords": ["Gravitational wave", "LIGO"],
         }])
         self.assertIn("search=gravitational+waves", url)
-        self.assertIn("primary_topic.field.id%3A31", url)    # Physics and Astronomy only
-
+        self.assertIn("has_abstract%3Atrue", url)
+        
     def test_missing_optional_fields_are_none_or_empty(self):
         work = {"id": "https://openalex.org/W2", "display_name": "Bare"}
         papers, _ = self.search({"results": [work]})
