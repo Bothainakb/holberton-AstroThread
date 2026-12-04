@@ -251,7 +251,7 @@ class OpenAlexTests(unittest.TestCase):
         self.assertEqual(papers[0]["author_list"], [])
         self.assertEqual(papers[0]["authors"], None)
 
-        def test_long_abstracts_are_kept_up_to_the_limit(self):
+    def test_long_abstracts_are_kept_up_to_the_limit(self):
         work = {**self.WORK, "abstract_inverted_index": {"word": list(range(900))}}
         papers, _ = self.search({"results": [work]})
 
@@ -259,7 +259,7 @@ class OpenAlexTests(unittest.TestCase):
         self.assertGreater(len(abstract), 1200)
         self.assertLessEqual(len(abstract), openalex.MAX_ABSTRACT_LENGTH + 1)
         self.assertTrue(abstract.endswith("…"))
-        
+
     def test_failures_raise_openalex_errors(self):
         for failure, error in (
             (socket.timeout(), openalex.OpenAlexTimeout),
