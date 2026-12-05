@@ -61,14 +61,8 @@ function dayLabel(date: Date) {
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
 
-  if (date.toDateString() === today.toDateString()) {
-    return "Today";
-  }
-
-  if (date.toDateString() === yesterday.toDateString()) {
-    return "Yesterday";
-  }
-
+  if (date.toDateString() === today.toDateString()) return "Today";
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
   return dayFormat.format(date);
 }
 
@@ -98,23 +92,15 @@ function findCurrentTopic(
   journey: readonly JourneyStep[],
   chosen: string | null,
 ): string | null {
-  if (topics.length === 0) {
-    return null;
-  }
+  if (topics.length === 0) return null;
 
   const chosenSaved = chosen ? topics.find((saved) => sameText(saved.topic, chosen)) : undefined;
-
-  if (chosenSaved) {
-    return chosenSaved.topic;
-  }
+  if (chosenSaved) return chosenSaved.topic;
 
   for (const step of journey) {
     if (step.type === "paper") {
       const match = topics.find((saved) => sameText(saved.topic, step.topic));
-
-      if (match) {
-        return match.topic;
-      }
+      if (match) return match.topic;
     }
   }
 
@@ -163,14 +149,7 @@ function ProgressBar({ label, value, max }: { label: string; value: number; max:
   const percent = max > 0 ? Math.round((value / max) * 100) : 0;
 
   return (
-    <div
-      className="mt-progress"
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={max}
-      aria-valuenow={value}
-    >
+    <div className="mt-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
       <span className="mt-progress__fill" style={{ width: `${percent}%` }} />
     </div>
   );
@@ -197,13 +176,8 @@ function PaperList({ papers, readIds }: { papers: readonly PathPaper[]; readIds:
             >
               {isRead && <CheckIcon />}
             </button>
-            <a className="my-thread__link" href={paperPath(paper.id)}>
-              {paper.title}
-            </a>
-            <span className="path-papers__year">
-              {paper.year}
-              {isRead ? ", read" : ""}
-            </span>
+            <a className="my-thread__link" href={paperPath(paper.id)}>{paper.title}</a>
+            <span className="path-papers__year">{paper.year}{isRead ? ", read" : ""}</span>
           </li>
         );
       })}
@@ -214,37 +188,17 @@ function PaperList({ papers, readIds }: { papers: readonly PathPaper[]; readIds:
 function StepLegend({ withTopic = false }: { withTopic?: boolean }) {
   return (
     <div className="step-legend">
-      <span>
-        <i className="step-legend__dot step-legend__dot--done" />
-        Completed
-      </span>
-      <span>
-        <i className="step-legend__dot step-legend__dot--current" />
-        Current
-      </span>
-      <span>
-        <i className="step-legend__dot" />
-        Up next
-      </span>
-      {withTopic && (
-        <span>
-          <i className="step-legend__dot step-legend__dot--topic" />
-          Connected topic
-        </span>
-      )}
+      <span><i className="step-legend__dot step-legend__dot--done" />Completed</span>
+      <span><i className="step-legend__dot step-legend__dot--current" />Current</span>
+      <span><i className="step-legend__dot" />Up next</span>
+      {withTopic && <span><i className="step-legend__dot step-legend__dot--topic" />Connected topic</span>}
     </div>
   );
 }
 
 function topicStatus(progress: PathProgress) {
-  if (!progress.current) {
-    return { label: "Completed", className: "topic-card__status--done" };
-  }
-
-  if (progress.readPapers === 0) {
-    return { label: "Not started", className: "topic-card__status--new" };
-  }
-
+  if (!progress.current) return { label: "Completed", className: "topic-card__status--done" };
+  if (progress.readPapers === 0) return { label: "Not started", className: "topic-card__status--new" };
   return { label: "In progress", className: "topic-card__status--active" };
 }
 
@@ -263,37 +217,23 @@ function StartSection({ origin, readIds }: { origin: SavedTopic; readIds: Readon
 
   return (
     <section className="mt-section" aria-labelledby="mt-start-title">
-      <h2 id="mt-start-title" className="mt-section__title">
-        Where it started
-      </h2>
-
+      <h2 id="mt-start-title" className="mt-section__title">Where it started</h2>
       <div className="start-card">
         <div className="start-card__head">
           <h3 className="start-card__topic">{origin.topic}</h3>
-          <span className="start-card__saved">
-            Your first topic, saved {dayFormat.format(new Date(origin.savedAt))}
-          </span>
+          <span className="start-card__saved">Your first topic, saved {dayFormat.format(new Date(origin.savedAt))}</span>
         </div>
-
         {path ? (
           <>
             <p className="start-card__intro">{path.intro}</p>
-            <p className="start-card__why">
-              <strong>Why start here:</strong> {path.why}
-            </p>
-
+            <p className="start-card__why"><strong>Why start here:</strong> {path.why}</p>
             {startPaper && (
               <div className="start-card__paper">
                 <PaperStepIcon />
                 <div>
                   <span className="mt-kicker">First paper to read</span>
-                  <a className="my-thread__link start-card__paper-title" href={paperPath(startPaper.id)}>
-                    {startPaper.title}
-                  </a>
-                  <p className="start-card__paper-why">
-                    {startPaper.year}. {path.startWhy}
-                    {readIds.has(startPaper.id) ? " You’ve already read it." : ""}
-                  </p>
+                  <a className="my-thread__link start-card__paper-title" href={paperPath(startPaper.id)}>{startPaper.title}</a>
+                  <p className="start-card__paper-why">{startPaper.year}. {path.startWhy}{readIds.has(startPaper.id) ? " You’ve already read it." : ""}</p>
                 </div>
               </div>
             )}
@@ -301,9 +241,7 @@ function StartSection({ origin, readIds }: { origin: SavedTopic; readIds: Readon
         ) : (
           <p className="start-card__why">
             A learning path for this topic isn’t available yet.{" "}
-            <a className="my-thread__link" href={searchHref(origin.topic)}>
-              Explore papers about {origin.topic}
-            </a>
+            <a className="my-thread__link" href={searchHref(origin.topic)}>Explore papers about {origin.topic}</a>
           </p>
         )}
       </div>
@@ -332,42 +270,28 @@ function NextSection({
 
   return (
     <section className="mt-section" aria-labelledby="mt-next-title">
-      <h2 id="mt-next-title" className="mt-section__title">
-        Where to go next
-      </h2>
-      <p className="mt-section__lead">
-        Based on what you’re learning now, {path.topic.toLowerCase()}. Ordered from beginner to
-        advanced.
-      </p>
-
+      <h2 id="mt-next-title" className="mt-section__title">Where to go next</h2>
+      <p className="mt-section__lead">Based on what you’re learning now, {path.topic.toLowerCase()}. Ordered from beginner to advanced.</p>
       <div className="continue-card">
         {step ? (
           <>
             <div className="continue-card__text">
               <span className="mt-kicker">Your current step: {step.title}</span>
-              <strong className="continue-card__title">
-                {nextPaper ? nextPaper.title : "Explore this step"}
-              </strong>
+              <strong className="continue-card__title">{nextPaper ? nextPaper.title : "Explore this step"}</strong>
               <p className="continue-card__why">{step.why}</p>
             </div>
-            <a
-              className="button button--primary my-thread__small-button"
-              href={nextPaper ? paperPath(nextPaper.id) : searchHref(step.query)}
-            >
+            <a className="button button--primary my-thread__small-button" href={nextPaper ? paperPath(nextPaper.id) : searchHref(step.query)}>
               {nextPaper ? "Read next" : "Explore"}
             </a>
           </>
         ) : (
           <div className="continue-card__text">
             <span className="mt-kicker">Path complete</span>
-            <strong className="continue-card__title">
-              You’ve read every paper on the {path.topic.toLowerCase()} path
-            </strong>
+            <strong className="continue-card__title">You’ve read every paper on the {path.topic.toLowerCase()} path</strong>
             <p className="continue-card__why">Pick a connected topic below to keep going.</p>
           </div>
         )}
       </div>
-
       <ol className="next-list">
         {nextTopics.map((item) => {
           const hasPath = Boolean(getLearningPath(item.name));
@@ -381,19 +305,9 @@ function NextSection({
                 <p className="next-list__why">{item.why}</p>
               </div>
               <div className="next-list__actions">
-                {hasPath && isSaved && (
-                  <Button variant="secondary" className="my-thread__small-button" onClick={() => onOpenPath(item.name)}>
-                    Open path
-                  </Button>
-                )}
-                {hasPath && !isSaved && (
-                  <Button variant="secondary" className="my-thread__small-button" onClick={() => onSaveTopic(item.name)}>
-                    Save topic
-                  </Button>
-                )}
-                <a className="button button--secondary my-thread__small-button" href={searchHref(item.name)}>
-                  Explore
-                </a>
+                {hasPath && isSaved && <Button variant="secondary" className="my-thread__small-button" onClick={() => onOpenPath(item.name)}>Open path</Button>}
+                {hasPath && !isSaved && <Button variant="secondary" className="my-thread__small-button" onClick={() => onSaveTopic(item.name)}>Save topic</Button>}
+                <a className="button button--secondary my-thread__small-button" href={searchHref(item.name)}>Explore</a>
               </div>
             </li>
           );
@@ -429,41 +343,18 @@ function SavedTopicCard({
         </div>
         {status && <span className={`topic-card__status ${status.className}`}>{status.label}</span>}
       </div>
-
       {progress ? (
         <>
-          <ProgressBar
-            label={`Papers read on the ${saved.topic} path`}
-            value={progress.readPapers}
-            max={progress.totalPapers}
-          />
-          <p className="topic-card__meta">
-            {progress.readPapers} of {progress.totalPapers} papers read, {progress.doneSteps} of{" "}
-            {progress.steps.length} steps done
-          </p>
-          {progress.current && (
-            <p className="topic-card__now">
-              Now: <strong>{progress.current.title}</strong>
-            </p>
-          )}
+          <ProgressBar label={`Papers read on the ${saved.topic} path`} value={progress.readPapers} max={progress.totalPapers} />
+          <p className="topic-card__meta">{progress.readPapers} of {progress.totalPapers} papers read, {progress.doneSteps} of {progress.steps.length} steps done</p>
+          {progress.current && <p className="topic-card__now">Now: <strong>{progress.current.title}</strong></p>}
         </>
       ) : (
         <p className="topic-card__meta">A learning path for this topic isn’t available yet.</p>
       )}
-
       <div className="topic-card__actions">
-        {path ? (
-          <Button className="my-thread__small-button" onClick={onOpenPath}>
-            Open path
-          </Button>
-        ) : (
-          <a className="button button--secondary my-thread__small-button" href={searchHref(saved.topic)}>
-            Explore papers
-          </a>
-        )}
-        <Button variant="text" onClick={onRemove}>
-          Remove
-        </Button>
+        {path ? <Button className="my-thread__small-button" onClick={onOpenPath}>Open path</Button> : <a className="button button--secondary my-thread__small-button" href={searchHref(saved.topic)}>Explore papers</a>}
+        <Button variant="text" onClick={onRemove}>Remove</Button>
         <span className="topic-card__saved">Saved {dayFormat.format(new Date(saved.savedAt))}</span>
       </div>
     </li>
@@ -479,34 +370,18 @@ function Overview({ topics, currentTopic, readIds, onSaveTopic, onOpenPath, onRe
   return (
     <>
       <StartSection origin={ordered[0]} readIds={readIds} />
-
       {path && progress ? (
-        <NextSection
-          path={path}
-          progress={progress}
-          readIds={readIds}
-          topics={topics}
-          onSaveTopic={onSaveTopic}
-          onOpenPath={onOpenPath}
-        />
+        <NextSection path={path} progress={progress} readIds={readIds} topics={topics} onSaveTopic={onSaveTopic} onOpenPath={onOpenPath} />
       ) : (
         <section className="mt-section" aria-labelledby="mt-next-title">
-          <h2 id="mt-next-title" className="mt-section__title">
-            Where to go next
-          </h2>
-          <p className="mt-section__lead">
-            A learning path for {currentTopic} isn’t available yet.{" "}
-            <a className="my-thread__link" href={searchHref(currentTopic)}>
-              Explore papers about {currentTopic}
-            </a>
+          <h2 id="mt-next-title" className="mt-section__title">Where to go next</h2>
+          <p className="mt-section__lead">A learning path for {currentTopic} isn’t available yet.{" "}
+            <a className="my-thread__link" href={searchHref(currentTopic)}>Explore papers about {currentTopic}</a>
           </p>
         </section>
       )}
-
       <section className="mt-section" aria-labelledby="mt-saved-title">
-        <h2 id="mt-saved-title" className="mt-section__title">
-          Saved topics
-        </h2>
+        <h2 id="mt-saved-title" className="mt-section__title">Saved topics</h2>
         <ul className="my-thread__topics">
           {ordered.map((saved) => (
             <SavedTopicCard
@@ -519,20 +394,12 @@ function Overview({ topics, currentTopic, readIds, onSaveTopic, onOpenPath, onRe
             />
           ))}
         </ul>
-
         {unsavedPaths.length > 0 && (
           <>
             <p className="mt-section__lead mt-section__lead--add">Add another topic to your thread</p>
             <div className="add-topics">
               {unsavedPaths.map((item) => (
-                <Button
-                  key={item.topic}
-                  variant="secondary"
-                  className="my-thread__small-button"
-                  onClick={() => onSaveTopic(item.topic)}
-                >
-                  {item.topic}
-                </Button>
+                <Button key={item.topic} variant="secondary" className="my-thread__small-button" onClick={() => onSaveTopic(item.topic)}>{item.topic}</Button>
               ))}
             </div>
           </>
@@ -545,12 +412,8 @@ function Overview({ topics, currentTopic, readIds, onSaveTopic, onOpenPath, onRe
 function ChooseFirstTopic({ onSaveTopic }: { onSaveTopic: (topic: string) => void }) {
   return (
     <section className="mt-section" aria-labelledby="mt-choose-title">
-      <h2 id="mt-choose-title" className="mt-section__title">
-        Choose your first topic
-      </h2>
-      <p className="mt-section__lead">
-        Each topic comes with a path from beginner to advanced. You can add more topics later.
-      </p>
+      <h2 id="mt-choose-title" className="mt-section__title">Choose your first topic</h2>
+      <p className="mt-section__lead">Each topic comes with a path from beginner to advanced. You can add more topics later.</p>
       <ul className="my-thread__topics">
         {getLearningPaths().map((path) => (
           <li key={path.topic} className="topic-card">
@@ -561,9 +424,7 @@ function ChooseFirstTopic({ onSaveTopic }: { onSaveTopic: (topic: string) => voi
             <p className="topic-card__now">{path.intro.split(". ")[0]}.</p>
             <p className="topic-card__meta">{path.steps.length} steps, beginner to advanced</p>
             <div className="topic-card__actions">
-              <Button className="my-thread__small-button" onClick={() => onSaveTopic(path.topic)}>
-                Start with {path.topic.toLowerCase()}
-              </Button>
+              <Button className="my-thread__small-button" onClick={() => onSaveTopic(path.topic)}>Start with {path.topic.toLowerCase()}</Button>
             </div>
           </li>
         ))}
@@ -575,54 +436,32 @@ function ChooseFirstTopic({ onSaveTopic }: { onSaveTopic: (topic: string) => voi
 function PathStepItem({ step, readIds }: { step: StepProgress; readIds: ReadonlySet<string> }) {
   return (
     <li className={`path-step path-step--${step.status}`}>
-      <span className="path-step__node" aria-hidden="true">
-        {step.status === "done" ? <CheckIcon /> : step.index + 1}
-      </span>
+      <span className="path-step__node" aria-hidden="true">{step.status === "done" ? <CheckIcon /> : step.index + 1}</span>
       <div className="path-step__body">
         <div className="path-step__top">
           <LevelBadge level={step.level} />
-          <span className="path-step__status">
-            Step {step.index + 1}: {STEP_STATUS_LABELS[step.status]}
-          </span>
+          <span className="path-step__status">Step {step.index + 1}: {STEP_STATUS_LABELS[step.status]}</span>
         </div>
         <h3 className="path-step__title">{step.title}</h3>
         <p className="path-step__why">{step.why}</p>
         <PaperList papers={step.papers} readIds={readIds} />
-        <p className="path-step__meta">
-          {step.readCount} of {step.papers.length} papers read ·{" "}
-          <a className="my-thread__link" href={searchHref(step.query)}>
-            Explore “{step.query}”
-          </a>
+        <p className="path-step__meta">{step.readCount} of {step.papers.length} papers read ·{" "}
+          <a className="my-thread__link" href={searchHref(step.query)}>Explore “{step.query}”</a>
         </p>
       </div>
     </li>
   );
 }
 
-function LearningPathSection({
-  path,
-  progress,
-  readIds,
-}: {
-  path: LearningPath;
-  progress: PathProgress;
-  readIds: ReadonlySet<string>;
-}) {
+function LearningPathSection({ path, progress, readIds }: { path: LearningPath; progress: PathProgress; readIds: ReadonlySet<string> }) {
   return (
     <section className="mt-section" aria-labelledby="mt-path-title">
-      <h2 id="mt-path-title" className="mt-section__title">
-        {path.topic} learning path
-      </h2>
-      <p className="mt-section__lead">
-        From first ideas to current research: {progress.doneSteps} of {progress.steps.length} steps
-        done, {progress.readPapers} of {progress.totalPapers} papers read.
-      </p>
+      <h2 id="mt-path-title" className="mt-section__title">{path.topic} learning path</h2>
+      <p className="mt-section__lead">From first ideas to current research: {progress.doneSteps} of {progress.steps.length} steps done, {progress.readPapers} of {progress.totalPapers} papers read.</p>
       <ProgressBar label="Papers read on this path" value={progress.readPapers} max={progress.totalPapers} />
       <StepLegend />
       <ol className="path-steps">
-        {progress.steps.map((step) => (
-          <PathStepItem key={step.index} step={step} readIds={readIds} />
-        ))}
+        {progress.steps.map((step) => <PathStepItem key={step.index} step={step} readIds={readIds} />)}
       </ol>
     </section>
   );
@@ -640,16 +479,8 @@ function NoteForm({ stepId, initialNote, onSave, onCancel }: NoteFormProps) {
   const noteId = `note-${stepId}`;
 
   return (
-    <form
-      className="journey__note-form"
-      onSubmit={(event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        onSave(draft);
-      }}
-    >
-      <label className="visually-hidden" htmlFor={noteId}>
-        Note for this step
-      </label>
+    <form className="journey__note-form" onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); onSave(draft); }}>
+      <label className="visually-hidden" htmlFor={noteId}>Note for this step</label>
       <textarea
         id={noteId}
         className="journey__note-input"
@@ -661,12 +492,8 @@ function NoteForm({ stepId, initialNote, onSave, onCancel }: NoteFormProps) {
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setDraft(event.target.value)}
       />
       <div className="journey__note-actions">
-        <Button type="submit" className="journey__note-save">
-          Save note
-        </Button>
-        <Button variant="text" onClick={onCancel}>
-          Cancel
-        </Button>
+        <Button type="submit" className="journey__note-save">Save note</Button>
+        <Button variant="text" onClick={onCancel}>Cancel</Button>
       </div>
     </form>
   );
@@ -681,66 +508,27 @@ interface JourneyItemProps {
   onRemove: () => void;
 }
 
-function JourneyItem({
-  step,
-  isEditing,
-  onStartEdit,
-  onSaveNote,
-  onCancelEdit,
-  onRemove,
-}: JourneyItemProps) {
+function JourneyItem({ step, isEditing, onStartEdit, onSaveNote, onCancelEdit, onRemove }: JourneyItemProps) {
   return (
     <li className="journey__step">
-      <span className="journey__icon">
-        {step.type === "search" ? <SearchStepIcon /> : <PaperStepIcon />}
-      </span>
-
+      <span className="journey__icon">{step.type === "search" ? <SearchStepIcon /> : <PaperStepIcon />}</span>
       <div className="journey__body">
         {step.type === "search" ? (
-          <p>
-            Searched{" "}
-            <a className="my-thread__link" href={searchHref(step.query)}>
-              “{step.query}”
-            </a>
-          </p>
+          <p>Searched <a className="my-thread__link" href={searchHref(step.query)}>“{step.query}”</a></p>
         ) : (
-          <p>
-            Read{" "}
-            <a className="my-thread__link" href={paperPath(step.paperId)}>
-              {step.title}
-            </a>
-          </p>
+          <p>Read <a className="my-thread__link" href={paperPath(step.paperId)}>{step.title}</a></p>
         )}
-        <span className="journey__time">
-          {timeFormat.format(new Date(step.at))}
-          {step.type === "paper" && step.topic ? ` · ${step.topic}` : ""}
-        </span>
-
+        <span className="journey__time">{timeFormat.format(new Date(step.at))}{step.type === "paper" && step.topic ? ` · ${step.topic}` : ""}</span>
         {isEditing ? (
-          <NoteForm
-            stepId={step.id}
-            initialNote={step.note ?? ""}
-            onSave={onSaveNote}
-            onCancel={onCancelEdit}
-          />
+          <NoteForm stepId={step.id} initialNote={step.note ?? ""} onSave={onSaveNote} onCancel={onCancelEdit} />
         ) : (
           <>
             {step.note && <p className="journey__note">{step.note}</p>}
-            <button type="button" className="journey__note-toggle" onClick={onStartEdit}>
-              {step.note ? "Edit note" : "Add note"}
-            </button>
+            <button type="button" className="journey__note-toggle" onClick={onStartEdit}>{step.note ? "Edit note" : "Add note"}</button>
           </>
         )}
       </div>
-
-      <button
-        type="button"
-        className="journey__remove"
-        aria-label="Remove this step"
-        onClick={onRemove}
-      >
-        <RemoveIcon />
-      </button>
+      <button type="button" className="journey__remove" aria-label="Remove this step" onClick={onRemove}><RemoveIcon /></button>
     </li>
   );
 }
@@ -762,19 +550,11 @@ function ActivitySection({
 
   return (
     <section className="mt-section" aria-labelledby="mt-activity-title">
-      <h2 id="mt-activity-title" className="mt-section__title">
-        Activity and notes
-      </h2>
-      <p className="mt-section__lead">
-        Every search and paper you open is added here. Add a note to remember what you learned.
-      </p>
-
+      <h2 id="mt-activity-title" className="mt-section__title">Activity and notes</h2>
+      <p className="mt-section__lead">Every search and paper you open is added here. Add a note to remember what you learned.</p>
       {journey.length === 0 ? (
-        <p className="my-thread__empty">
-          No activity yet. Open a paper from your path to begin.{" "}
-          <a className="my-thread__link" href={routes.search}>
-            Start searching
-          </a>
+        <p className="my-thread__empty">No activity yet. Open a paper from your path to begin.{" "}
+          <a className="my-thread__link" href={routes.search}>Start searching</a>
         </p>
       ) : (
         <div className="journey">
@@ -803,8 +583,6 @@ function ActivitySection({
   );
 }
 
-/* Map */
-
 function MapSection({
   path,
   progress,
@@ -828,70 +606,22 @@ function MapSection({
 
   return (
     <section className="mt-section" aria-labelledby="mt-map-title">
-      <h2 id="mt-map-title" className="mt-section__title">
-        {path.topic} knowledge map
-      </h2>
-      <p className="mt-section__lead">
-        How the ideas connect, from beginner to advanced. Select a concept to see what it builds on
-        and where it leads.
-      </p>
-
-      <KnowledgeMap
-        topic={path.topic}
-        steps={progress.steps}
-        selectedIndex={selected.index}
-        isTopicSaved={isSaved}
-        onSelectStep={onSelectStep}
-        onSelectTopic={onSelectTopic}
-      />
+      <h2 id="mt-map-title" className="mt-section__title">{path.topic} knowledge map</h2>
+      <p className="mt-section__lead">How the ideas connect, from beginner to advanced. Select a concept to see what it builds on and where it leads.</p>
+      <KnowledgeMap topic={path.topic} steps={progress.steps} selectedIndex={selected.index} isTopicSaved={isSaved} onSelectStep={onSelectStep} onSelectTopic={onSelectTopic} />
       <StepLegend withTopic />
-
       <div className="concept-detail" aria-live="polite">
         <div className="path-step__top">
           <LevelBadge level={selected.level} />
-          <span className="path-step__status">
-            Step {selected.index + 1}: {STEP_STATUS_LABELS[selected.status]}
-          </span>
+          <span className="path-step__status">Step {selected.index + 1}: {STEP_STATUS_LABELS[selected.status]}</span>
         </div>
         <h3 className="path-step__title">{selected.title}</h3>
         <p className="path-step__why">{selected.why}</p>
         <PaperList papers={selected.papers} readIds={readIds} />
         <p className="concept-detail__links">
-          {previous ? (
-            <>
-              Builds on{" "}
-              <button type="button" className="concept-detail__link" onClick={() => onSelectStep(previous.index)}>
-                {previous.title}
-              </button>
-              .{" "}
-            </>
-          ) : (
-            "This is where the path begins. "
-          )}
-          {next ? (
-            <>
-              Leads to{" "}
-              <button type="button" className="concept-detail__link" onClick={() => onSelectStep(next.index)}>
-                {next.title}
-              </button>
-              .{" "}
-            </>
-          ) : (
-            "This is the most advanced step on the path. "
-          )}
-          {selected.relatedTopic && (
-            <>
-              Connects to the topic{" "}
-              <button
-                type="button"
-                className="concept-detail__link"
-                onClick={() => onSelectTopic(selected.relatedTopic as string)}
-              >
-                {selected.relatedTopic}
-              </button>
-              .
-            </>
-          )}
+          {previous ? <>Builds on <button type="button" className="concept-detail__link" onClick={() => onSelectStep(previous.index)}>{previous.title}</button>. </> : "This is where the path begins. "}
+          {next ? <>Leads to <button type="button" className="concept-detail__link" onClick={() => onSelectStep(next.index)}>{next.title}</button>. </> : "This is the most advanced step on the path. "}
+          {selected.relatedTopic && <>Connects to the topic <button type="button" className="concept-detail__link" onClick={() => onSelectTopic(selected.relatedTopic as string)}>{selected.relatedTopic}</button>.</>}
         </p>
       </div>
     </section>
@@ -902,20 +632,14 @@ function NoPathMessage({ topic }: { topic: string }) {
   return (
     <p className="my-thread__empty">
       A learning path for <strong>{topic}</strong> isn’t available yet.{" "}
-      <a className="my-thread__link" href={searchHref(topic)}>
-        Explore papers about {topic}
-      </a>
+      <a className="my-thread__link" href={searchHref(topic)}>Explore papers about {topic}</a>
     </p>
   );
 }
 
-/* Page */
-
 export function MyThreadPage() {
   const [session] = useState(getCurrentSession);
-  const [thread, setThread] = useState<MyThread>(() =>
-    session ? getMyThread(session.email) : { topics: [], journey: [] },
-  );
+  const [thread, setThread] = useState<MyThread>(() => session ? getMyThread(session.email) : { topics: [], journey: [] });
   const [view, setView] = useState<ThreadView>("overview");
   const [chosenTopic, setChosenTopic] = useState<string | null>(null);
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
@@ -931,21 +655,16 @@ export function MyThreadPage() {
   }, []);
 
   useEffect(() => {
-    if (!session || !PATHS_COME_FROM_SERVER) {
-      return; // الوضع التجريبي لا يحتاج إلى تحميل
-    }
+    if (!session || !PATHS_COME_FROM_SERVER) return;
 
-    const controller = new AbortController(); // لإلغاء الطلب إذا غادر المستخدم الصفحة
+    const controller = new AbortController();
     const savedTopics = topicsKey ? topicsKey.split("\n") : [];
 
-    // مسارات المواضيع المحفوظة + المواضيع الأكثر بحثاً (لاقتراحها على المستخدم)
     getPopularTopics(controller.signal)
-      .catch((): PopularTopic[] => []) // إذا فشل الطلب نكمل بالمواضيع المحفوظة فقط
+      .catch((): PopularTopic[] => [])
       .then((popular) => loadLearningPaths([...savedTopics, ...popular.map((topic) => topic.query)]))
       .then(() => {
-        if (!controller.signal.aborted) {
-          setPathsVersion((value) => value + 1); // إعادة رسم الصفحة بالمسارات الجديدة
-        }
+        if (!controller.signal.aborted) setPathsVersion((value) => value + 1);
       });
 
     return () => controller.abort();
@@ -953,10 +672,7 @@ export function MyThreadPage() {
 
   function runSearch(nextQuery: string) {
     const trimmed = nextQuery.trim();
-
-    if (trimmed) {
-      navigate(searchHref(trimmed));
-    }
+    if (trimmed) navigate(searchHref(trimmed));
   }
 
   const returnParams = new URLSearchParams({ from: routes.myThread }).toString();
@@ -971,12 +687,8 @@ export function MyThreadPage() {
         description="My Thread is personal to your account. Choose a topic, follow a path from beginner to advanced, and track what you’ve read."
         actions={
           <>
-            <a className="button button--primary" href={`${routes.signIn}?${returnParams}`}>
-              Log in
-            </a>
-            <a className="button button--secondary" href={`${routes.signUp}?${returnParams}`}>
-              Create account
-            </a>
+            <a className="button button--primary" href={`${routes.signIn}?${returnParams}`}>Log in</a>
+            <a className="button button--secondary" href={`${routes.signUp}?${returnParams}`}>Create account</a>
           </>
         }
       />
@@ -985,16 +697,10 @@ export function MyThreadPage() {
     const email = session.email;
     const readIds = new Set([...getReadPaperIds(thread), ...pathReads]);
     const pathTitles = new Map(
-      getLearningPaths()
-        .flatMap((item) => item.steps.flatMap((step) => step.papers))
-        .map((paper): [string, string] => [paper.id, paper.title]),
+      getLearningPaths().flatMap((item) => item.steps.flatMap((step) => step.papers)).map((paper): [string, string] => [paper.id, paper.title]),
     );
-    const readTitles = thread.journey.flatMap((step) => (step.type === "paper" ? [step.title] : []));
-    const readCount =
-      getReadPaperIds(thread).size +
-      [...pathReads].filter(
-        (id) => !readTitles.some((title) => sameText(title, pathTitles.get(id) ?? "")),
-      ).length;
+    const readTitles = thread.journey.flatMap((step) => step.type === "paper" ? [step.title] : []);
+    const readCount = getReadPaperIds(thread).size + [...pathReads].filter((id) => !readTitles.some((title) => sameText(title, pathTitles.get(id) ?? ""))).length;
     const notesCount = thread.journey.filter((step) => step.note).length;
     const ordered = oldestFirst(thread.topics);
     const currentTopic = findCurrentTopic(ordered, thread.journey, chosenTopic);
@@ -1013,13 +719,10 @@ export function MyThreadPage() {
       window.scrollTo(0, 0);
     };
 
-    const handleSaveTopic = (topic: string) => {
-      setThread(saveTopic(email, topic));
-    };
+    const handleSaveTopic = (topic: string) => setThread(saveTopic(email, topic));
 
     const handleRemoveTopic = (topic: string) => {
       setThread(removeTopic(email, topic));
-
       if (chosenTopic && sameText(chosenTopic, topic)) {
         setChosenTopic(null);
         setSelectedStep(null);
@@ -1027,11 +730,8 @@ export function MyThreadPage() {
     };
 
     const handleMapTopic = (topic: string) => {
-      if (isTopicSaved(thread, topic)) {
-        switchTopic(topic);
-      } else {
-        navigate(searchHref(topic));
-      }
+      if (isTopicSaved(thread, topic)) switchTopic(topic);
+      else navigate(searchHref(topic));
     };
 
     const activity = (
@@ -1050,73 +750,23 @@ export function MyThreadPage() {
     let body;
 
     if (!pathsReady) {
-      // المسارات ما زالت تُحمّل من الخادم
-      body = (
-        <p className="my-thread__empty" role="status">
-          Loading your learning paths…
-        </p>
-      );
+      body = <p className="my-thread__empty" role="status">Loading your learning paths…</p>;
     } else if (!currentTopic) {
-      body = (
-        <>
-          <ChooseFirstTopic onSaveTopic={handleSaveTopic} />
-          {view === "journey" && activity}
-        </>
-      );
+      body = <><ChooseFirstTopic onSaveTopic={handleSaveTopic} />{view === "journey" && activity}</>;
     } else {
       body = (
         <>
           <div className="topic-switch" role="group" aria-label="Topic you’re learning">
             <span className="topic-switch__label">Learning now</span>
             {ordered.map((saved) => (
-              <button
-                key={saved.topic}
-                type="button"
-                className="topic-switch__chip"
-                aria-pressed={sameText(saved.topic, currentTopic)}
-                onClick={() => switchTopic(saved.topic)}
-              >
+              <button key={saved.topic} type="button" className="topic-switch__chip" aria-pressed={sameText(saved.topic, currentTopic)} onClick={() => switchTopic(saved.topic)}>
                 {saved.topic}
               </button>
             ))}
           </div>
-
-          {view === "overview" && (
-            <Overview
-              topics={thread.topics}
-              currentTopic={currentTopic}
-              readIds={readIds}
-              onSaveTopic={handleSaveTopic}
-              onOpenPath={openPath}
-              onRemoveTopic={handleRemoveTopic}
-            />
-          )}
-
-          {view === "journey" && (
-            <>
-              {currentPath && currentProgress ? (
-                <LearningPathSection path={currentPath} progress={currentProgress} readIds={readIds} />
-              ) : (
-                <NoPathMessage topic={currentTopic} />
-              )}
-              {activity}
-            </>
-          )}
-
-          {view === "map" &&
-            (currentPath && currentProgress ? (
-              <MapSection
-                path={currentPath}
-                progress={currentProgress}
-                readIds={readIds}
-                selectedIndex={selectedIndex}
-                isSaved={(topic) => isTopicSaved(thread, topic)}
-                onSelectStep={setSelectedStep}
-                onSelectTopic={handleMapTopic}
-              />
-            ) : (
-              <NoPathMessage topic={currentTopic} />
-            ))}
+          {view === "overview" && <Overview topics={thread.topics} currentTopic={currentTopic} readIds={readIds} onSaveTopic={handleSaveTopic} onOpenPath={openPath} onRemoveTopic={handleRemoveTopic} />}
+          {view === "journey" && <>{currentPath && currentProgress ? <LearningPathSection path={currentPath} progress={currentProgress} readIds={readIds} /> : <NoPathMessage topic={currentTopic} />}{activity}</>}
+          {view === "map" && (currentPath && currentProgress ? <MapSection path={currentPath} progress={currentProgress} readIds={readIds} selectedIndex={selectedIndex} isSaved={(topic) => isTopicSaved(thread, topic)} onSelectStep={setSelectedStep} onSelectTopic={handleMapTopic} /> : <NoPathMessage topic={currentTopic} />)}
         </>
       );
     }
@@ -1124,39 +774,19 @@ export function MyThreadPage() {
     content = (
       <div className="my-thread">
         <h1 className="my-thread__title">My Thread</h1>
-        <p className="my-thread__lead">
-          Your personal research journey: where you started, where you are now, and where to go
-          next.
-        </p>
-
+        <p className="my-thread__lead">Your personal research journey: where you started, where you are now, and where to go next.</p>
         <div className="my-thread__bar">
           <p className="my-thread__stats">
-            <span>
-              <b>{thread.topics.length}</b> saved {thread.topics.length === 1 ? "topic" : "topics"}
-            </span>
-            <span>
-              <b>{readCount}</b> {readCount === 1 ? "paper read" : "papers read"}
-            </span>
-            <span>
-              <b>{notesCount}</b> {notesCount === 1 ? "note" : "notes"}
-            </span>
+            <span><b>{thread.topics.length}</b> saved {thread.topics.length === 1 ? "topic" : "topics"}</span>
+            <span><b>{readCount}</b> {readCount === 1 ? "paper read" : "papers read"}</span>
+            <span><b>{notesCount}</b> {notesCount === 1 ? "note" : "notes"}</span>
           </p>
-
           <div className="view-switch" role="group" aria-label="View">
             {VIEWS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="view-switch__button"
-                aria-pressed={view === item.id}
-                onClick={() => setView(item.id)}
-              >
-                {item.label}
-              </button>
+              <button key={item.id} type="button" className="view-switch__button" aria-pressed={view === item.id} onClick={() => setView(item.id)}>{item.label}</button>
             ))}
           </div>
         </div>
-
         {body}
       </div>
     );
@@ -1164,19 +794,8 @@ export function MyThreadPage() {
 
   return (
     <div className="my-thread-page">
-      <SiteHeader
-        search={
-          <SearchBox
-            size="compact"
-            value={query}
-            onValueChange={setQuery}
-            onSearch={runSearch}
-          />
-        }
-      />
-
+      <SiteHeader search={<SearchBox size="compact" value={query} onValueChange={setQuery} onSearch={runSearch} />} />
       <main className="my-thread-page__main">{content}</main>
-
       <SiteFooter />
     </div>
   );

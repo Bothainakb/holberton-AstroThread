@@ -97,6 +97,18 @@ export function navigate(to: string, options: NavigateOptions = {}) {
   }
 
   notifyListeners();
+
+  if (url.hash) {
+    scrollToHash(url.hash);
+  }
+}
+
+function scrollToHash(hash: string) {
+  const id = hash.slice(1);
+
+  window.requestAnimationFrame(() => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  });
 }
 
 export function useLocation() {

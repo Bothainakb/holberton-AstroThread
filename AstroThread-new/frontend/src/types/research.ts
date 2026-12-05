@@ -12,11 +12,15 @@ export interface PaperSummary {
   abstract: string;
 }
 
-export interface PaperDetails extends PaperSummary {
+ export interface PaperDetails extends PaperSummary {
   method: string;
   mainFinding: string;
   whyItMatters: string;
+  url?: string;
+  pdfUrl?: string;
+  isOpenAccess?: boolean;
 }
+
 
 export interface ResearchThread {
   id: string;

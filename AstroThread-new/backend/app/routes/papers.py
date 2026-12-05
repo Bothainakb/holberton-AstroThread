@@ -113,8 +113,6 @@ def ask_about_paper(paper_id):
 
     if paper is None:
         return jsonify(NOT_FOUND), 404
-    if not paper["abstract"]:
-        return jsonify({"error": "This paper has no abstract, so the AI can't answer questions about it."}), 422
 
     try:
         answer = ai.answer_question(paper, question)

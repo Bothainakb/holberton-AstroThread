@@ -9,8 +9,9 @@ NOT_LETTERS_OR_DIGITS = re.compile(r"[^a-z0-9]+")
 
 PAPER_COLUMNS = """
     p.id, p.title, p.authors, p.publication_year, p.abstract, p.url,
-    p.cited_by_count, p.venue, p.topic, p.keywords, p.author_list
-"""
+    p.cited_by_count, p.venue, p.topic, p.keywords, p.author_list,
+    p.pdf_url, p.is_open_access
+    """
 
 
 def slugify(text):
@@ -43,7 +44,10 @@ def row_to_paper(row):
         "topic": row[8],
         "keywords": json_list(row[9]),
         "author_list": json_list(row[10]),
+        "pdf_url": row[11],
+        "is_open_access": bool(row[12]),
     }
+            
 
 
 def get_popular_topics(cur):
@@ -112,18 +116,22 @@ def save_paper(cur, paper):
         "author_list": json.dumps(paper.get("author_list") or []),
         "venue": paper.get("venue"),
         "topic": paper.get("topic"),
+        "pdf_url": paper.get("pdf_url"),
+        "is_open_access": bool(paper.get("is_open_access")),
     }
     cur.execute(
         """
         INSERT INTO research_papers
             (openalex_id, title, authors, publication_year, abstract, url,
-             cited_by_count, venue, topic, keywords, author_list)
+             cited_by_count, venue, topic, keywords, author_list, pdf_url, is_open_access)
         VALUES (%(openalex_id)s, %(title)s, %(authors)s, %(publication_year)s,
                 %(abstract)s, %(url)s, %(cited_by_count)s, %(venue)s, %(topic)s,
-                %(keywords)s::jsonb, %(author_list)s::jsonb)
-        ON CONFLICT (openalex_id) DO UPDATE
+                %(keywords)s::jsonb, %(author_list)s::jsonb, %(pdf_url)s, %(is_open_access)s)
+             ON CONFLICT (openalex_id) DO UPDATE
         SET title = EXCLUDED.title,
-            authors = EXCLUDED.authors,
+            author_list = EXCLUDED.author_list,
+            pdf_url = EXCLUDED.pdf_url,
+            is_open_access = EXCLUDED.is_open_access
             publication_year = EXCLUDED.publication_year,
             abstract = EXCLUDED.abstract,
             url = EXCLUDED.url,

@@ -13,14 +13,21 @@ const RELATED_PAPER_LIMIT = 3;
 
 const MISSING_DETAIL = "Not available for this paper yet.";
 
+function webLink(value: unknown): string | undefined {
+  return typeof value === "string" && /^https?:\/\//.test(value) ? value : undefined;
+}
+
 function toPaperDetails(item: Record<string, unknown>): PaperDetails {
   return {
     ...toPaperSummary(item),
     method: typeof item.method === "string" && item.method ? item.method : MISSING_DETAIL,
     mainFinding:
       typeof item.mainFinding === "string" && item.mainFinding ? item.mainFinding : MISSING_DETAIL,
-    whyItMatters:
+       whyItMatters:
       typeof item.whyItMatters === "string" && item.whyItMatters ? item.whyItMatters : MISSING_DETAIL,
+    url: webLink(item.url),
+    pdfUrl: webLink(item.pdfUrl),
+    isOpenAccess: item.isOpenAccess === true ? true : undefined,
   };
 }
 

@@ -1,0 +1,206 @@
+.home-info {
+  width: 100%;
+}
+
+.home-info__section {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-16) var(--page-gutter);
+  scroll-margin-top: var(--space-4);
+}
+
+.home-info__section--contact {
+  background-color: var(--color-background);
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+}
+
+.home-info__inner {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+}
+
+.home-info__title {
+  margin-bottom: var(--space-4);
+  color: var(--color-navy);
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 1.875rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.home-info__text {
+  max-width: 38rem;
+  font-size: var(--font-size-md);
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.home-info__link {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.home-info__faq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6) var(--space-16);
+}
+
+.home-info__faq > div:first-child {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.home-info__faq-list {
+  flex: 999 1 30rem;
+  min-width: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.home-info__faq-item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.home-info__faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+  padding: var(--space-3) 0;
+  color: var(--color-navy);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+.home-info__faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.home-info__faq-question::after {
+  content: "+";
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-regular);
+  line-height: 1;
+}
+
+.home-info__faq-item[open] .home-info__faq-question::after {
+  content: "\2212";
+}
+
+.home-info__faq-answer {
+  max-width: 40rem;
+  padding-bottom: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.home-info__contact {
+  max-width: 40rem;
+  text-align: center;
+}
+
+.home-info__contact .home-info__title {
+  margin-bottom: var(--space-3);
+}
+
+.home-info__contact .home-info__text {
+  margin: 0 auto;
+}
+
+.home-info__contact-question {
+  margin-bottom: var(--space-1);
+  color: var(--color-navy);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+.home-info__channels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 30rem;
+  gap: var(--space-3);
+  margin: var(--space-6) auto 0;
+  text-align: left;
+}
+
+.home-info__channel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.home-info__channel-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: var(--color-background);
+  color: var(--color-navy);
+}
+
+.home-info__channel-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-info__channel-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5;
+}
+
+.home-info__channel-value {
+  color: var(--color-accent);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .home-info__section {
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-10);
+  }
+
+  .home-info__faq-question {
+    font-size: 0.9375rem;
+  }
+
+  .home-info__channels {
+    max-width: 100%;
+  }
+
+  .home-info__channel {
+    padding: var(--space-4);
+  }
+}
+.home-info__channel {
+  justify-content: center;
+}
+
+.home-info__channel-body {
+  align-items: center;
+  text-align: center;
+}

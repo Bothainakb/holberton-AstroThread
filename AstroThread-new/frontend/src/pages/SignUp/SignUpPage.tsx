@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { AuthLayout } from "../../components/AuthLayout/AuthLayout";
 import { Button } from "../../components/Button/Button";
 import { FormAlert } from "../../components/FormAlert/FormAlert";
-import { CheckboxField, TextField } from "../../components/FormField/FormField";
+import { TextField } from "../../components/FormField/FormField";
 import { VerifyCodeForm } from "../../components/VerifyCodeForm/VerifyCodeForm";
 import {
   IS_DEMO_AUTH,
@@ -19,24 +19,21 @@ import {
   hasFieldErrors,
   validateEmail,
   validateFullName,
-  validateTerms,
 } from "../../lib/validation";
 import type { FieldErrors } from "../../lib/validation";
 import "./SignUpPage.css";
 
 type SignUpStep = "details" | "code";
-type SignUpField = "fullName" | "email" | "terms";
+type SignUpField = "fullName" | "email";
 type FormStatus = "idle" | "submitting" | "success";
 
-const SIGN_UP_FIELDS: readonly SignUpField[] = ["fullName", "email", "terms"];
+const SIGN_UP_FIELDS: readonly SignUpField[] = ["fullName", "email"];
 
 const FIELD_IDS: Record<SignUpField, string> = {
   fullName: "sign-up-full-name",
   email: "sign-up-email",
-  terms: "sign-up-terms",
 };
 
-const TERMS_ERROR_ID = "sign-up-terms-error";
 const REDIRECT_DELAY_MS = 1200;
 
 export function SignUpPage() {
@@ -45,7 +42,6 @@ export function SignUpPage() {
   const [step, setStep] = useState<SignUpStep>("details");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState(() => searchParams.get("email") ?? "");
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState<FieldErrors<SignUpField>>({});
   const [emailExists, setEmailExists] = useState(false);
   const [status, setStatus] = useState<FormStatus>("idle");
@@ -81,7 +77,6 @@ export function SignUpPage() {
     const nextErrors: FieldErrors<SignUpField> = {
       fullName: validateFullName(fullName),
       email: validateEmail(email),
-      terms: validateTerms(acceptedTerms),
     };
 
     setErrors(nextErrors);
@@ -225,26 +220,6 @@ export function SignUpPage() {
               setEmailExists(false);
             }}
           />
-
-          <div className="sign-up-page__terms">
-            <CheckboxField
-              id={FIELD_IDS.terms}
-              label="I agree to the Terms of Use and Privacy Policy."
-              checked={acceptedTerms}
-              aria-invalid={errors.terms ? true : undefined}
-              aria-describedby={errors.terms ? TERMS_ERROR_ID : undefined}
-              onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                setAcceptedTerms(event.target.checked);
-                clearError("terms");
-              }}
-            />
-
-            {errors.terms && (
-              <p id={TERMS_ERROR_ID} className="sign-up-page__terms-error">
-                {errors.terms}
-              </p>
-            )}
-          </div>
         </fieldset>
 
         <Button

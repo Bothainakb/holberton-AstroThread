@@ -21,6 +21,9 @@ import { searchSource } from "../../services/search/searchService";
 import type { PaperDetails, PaperSummary } from "../../types/research";
 import "./PaperDetailsPage.css";
 
+const NO_ABSTRACT =
+  "The publisher doesn’t share this paper’s abstract. Open the full paper to read it.";
+
 interface PaperDetailsPageProps {
   paperId: string;
 }
@@ -253,6 +256,14 @@ export function PaperDetailsPage({ paperId }: PaperDetailsPageProps) {
     const citation = buildCitation(paper);
     const typeLabel = PAPER_TYPE_LABELS[paper.paperType];
     const topicSaved = Boolean(myThread && isTopicSaved(myThread, paper.topic));
+    const readLink = paper.pdfUrl
+      ? { href: paper.pdfUrl, label: "Read free PDF" }
+      : paper.url
+        ? {
+            href: paper.url,
+            label: paper.url.includes("doi.org") ? "Read on publisher site" : "View on OpenAlex",
+          }
+        : null;
 
     content = (
       <div className="paper-page__layout">
@@ -277,9 +288,20 @@ export function PaperDetailsPage({ paperId }: PaperDetailsPageProps) {
             {paper.year > 0 && <span>Published {paper.year}</span>}
             {paper.venue && <span>{paper.venue}</span>}
             <span className="paper-page__tag">{typeLabel}</span>
+            {paper.isOpenAccess && <span className="paper-page__tag">Open access</span>}
           </p>
 
           <div className="paper-page__actions">
+            {readLink && (
+              <a
+                className="button button--primary"
+                href={readLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {readLink.label}
+              </a>
+            )}
             <Button
               variant="secondary"
               icon={topicSaved ? <CheckIcon /> : <ThreadIcon />}
@@ -308,7 +330,7 @@ export function PaperDetailsPage({ paperId }: PaperDetailsPageProps) {
 
           <section className="paper-page__section">
             <h2 className="paper-page__heading">Summary</h2>
-            <p className="paper-page__text">{paper.abstract}</p>
+            <p className="paper-page__text">{paper.abstract || NO_ABSTRACT}</p>
           </section>
 
           <section className="paper-page__section">

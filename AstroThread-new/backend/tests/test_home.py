@@ -1,4 +1,3 @@
-
 import json
 import socket
 import unittest
@@ -50,6 +49,8 @@ RESULT = {
     "abstract": "",
     "url": "https://doi.org/10.1103/PhysRevLett.14.57",
     "citedByCount": 4000,
+    "pdfUrl": None,
+    "isOpenAccess": False,
 }
 TOPIC = {"id": 1, "slug": "black-holes", "title": "Black Holes", "fresh": False}
 
@@ -105,7 +106,7 @@ class HomeRouteTests(unittest.TestCase):
         self.assertEqual(response.get_json()["results"], [RESULT])
         self.openalex.assert_not_called()
         self.save.assert_not_called()
-        self.record.assert_called_once()          # the search is still counted
+        self.record.assert_called_once()
 
     def test_a_search_that_finds_nothing_stores_nothing(self):
         self.openalex.return_value = []
@@ -126,7 +127,7 @@ class HomeRouteTests(unittest.TestCase):
                 self.record.assert_not_called()
 
     def test_openalex_failure_falls_back_to_stored_papers(self):
-        self.find.return_value = TOPIC            # stored, but older than a week
+        self.find.return_value = TOPIC
         self.openalex.side_effect = openalex.OpenAlexError("down")
 
         response = self.client.get("/api/search?q=black%20holes")
@@ -183,7 +184,7 @@ class PaperSummaryTests(unittest.TestCase):
             fallback_topic="Moon",
         )
         self.assertEqual(summary["id"], "3")
-        self.assertEqual(summary["authors"], ["A", "B", "C"])   # from the short text
+        self.assertEqual(summary["authors"], ["A", "B", "C"])
         self.assertEqual(summary["year"], 0)
         self.assertEqual(summary["venue"], "")
         self.assertEqual(summary["topic"], "Moon")
@@ -238,9 +239,27 @@ class OpenAlexTests(unittest.TestCase):
             "venue": "Physical Review Letters",
             "topic": "Pulsars and Gravitational Waves Research",
             "keywords": ["Gravitational wave", "LIGO"],
+            "pdf_url": None,
+            "is_open_access": False,
         }])
         self.assertIn("search=gravitational+waves", url)
-        self.assertIn("primary_topic.field.id%3A31", url)    # Physics and Astronomy only
+        self.assertIn("primary_topic.field.id%3A31", url)
+        self.assertIn("has_abstract%3Atrue", url)
+
+    def test_open_access_papers_get_their_free_pdf_link(self):
+        work = {**self.WORK, "open_access": {"is_oa": True},
+                "best_oa_location": {"pdf_url": "https://arxiv.org/pdf/1602.03837"}}
+        papers, url = self.search({"results": [work]})
+
+        self.assertEqual(papers[0]["pdf_url"], "https://arxiv.org/pdf/1602.03837")
+        self.assertTrue(papers[0]["is_open_access"])
+        self.assertIn("best_oa_location", url)
+
+    def test_unsafe_pdf_links_are_dropped(self):
+        work = {**self.WORK, "best_oa_location": {"pdf_url": "javascript:alert(1)"}}
+        papers, _ = self.search({"results": [work]})
+
+        self.assertIsNone(papers[0]["pdf_url"])
 
     def test_missing_optional_fields_are_none_or_empty(self):
         work = {"id": "https://openalex.org/W2", "display_name": "Bare"}
@@ -251,6 +270,15 @@ class OpenAlexTests(unittest.TestCase):
         self.assertEqual(papers[0]["keywords"], [])
         self.assertEqual(papers[0]["author_list"], [])
         self.assertEqual(papers[0]["authors"], None)
+
+    def test_long_abstracts_are_kept_up_to_the_limit(self):
+        work = {**self.WORK, "abstract_inverted_index": {"word": list(range(900))}}
+        papers, _ = self.search({"results": [work]})
+
+        abstract = papers[0]["abstract"]
+        self.assertGreater(len(abstract), 1200)
+        self.assertLessEqual(len(abstract), openalex.MAX_ABSTRACT_LENGTH + 1)
+        self.assertTrue(abstract.endswith("…"))
 
     def test_failures_raise_openalex_errors(self):
         for failure, error in (
