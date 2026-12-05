@@ -6,7 +6,7 @@
 
 ## 2. Demo Video
 
-[Watch AstroThread Demo](https://github.com/Bothainakb/holberton-AstroThread/blob/main/AstroThread-new/Deliverables/AstroThread-Demo-.mp4)
+[Watch AstroThread Demo](https://github.com/Bothainakb/holberton-AstroThread/blob/main/AstroThread-new/Deliverables/AstroThread-Demo%20(1).mp4)
 
 ## 3. About Section
 
