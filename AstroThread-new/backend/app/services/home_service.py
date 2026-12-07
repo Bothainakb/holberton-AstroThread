@@ -127,11 +127,9 @@ def save_paper(cur, paper):
         VALUES (%(openalex_id)s, %(title)s, %(authors)s, %(publication_year)s,
                 %(abstract)s, %(url)s, %(cited_by_count)s, %(venue)s, %(topic)s,
                 %(keywords)s::jsonb, %(author_list)s::jsonb, %(pdf_url)s, %(is_open_access)s)
-             ON CONFLICT (openalex_id) DO UPDATE
+        ON CONFLICT (openalex_id) DO UPDATE
         SET title = EXCLUDED.title,
-            author_list = EXCLUDED.author_list,
-            pdf_url = EXCLUDED.pdf_url,
-            is_open_access = EXCLUDED.is_open_access
+            authors = EXCLUDED.authors,
             publication_year = EXCLUDED.publication_year,
             abstract = EXCLUDED.abstract,
             url = EXCLUDED.url,
@@ -139,7 +137,9 @@ def save_paper(cur, paper):
             venue = EXCLUDED.venue,
             topic = EXCLUDED.topic,
             keywords = EXCLUDED.keywords,
-            author_list = EXCLUDED.author_list
+            author_list = EXCLUDED.author_list,
+            pdf_url = EXCLUDED.pdf_url,
+            is_open_access = EXCLUDED.is_open_access
         RETURNING id;
         """,
         values,
